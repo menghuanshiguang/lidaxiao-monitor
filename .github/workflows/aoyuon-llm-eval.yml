@@ -62,7 +62,7 @@ jobs:
 
       - name: 起服务
         run: |
-          nohup llama-server -m /tmp/model.gguf --host 127.0.0.1 --port 8090 \
+          nohup llama-server -m /tmp/aoyuon-dense-v5-Q4_K_M.gguf --host 127.0.0.1 --port 8090 \
             -c 16384 -np 1 -t 4 --jinja --no-webui --presence-penalty 0.3 \
             > /tmp/server.log 2>&1 &
           for i in $(seq 1 120); do
