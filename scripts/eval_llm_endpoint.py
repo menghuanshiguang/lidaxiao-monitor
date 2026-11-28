@@ -89,10 +89,11 @@ def main():
             fails.append((s["id"], f"请求失败:{e}"))
             continue
         times.append(dt)
-        miss = validate_report(text, reference=s["user"])
-        if miss:
-            fails.append((s["id"], ",".join(miss)))
-            print(f"  [{i}] ✗ {dt:.1f}s 缺: {','.join(miss)}")
+        ok_flag, miss = validate_report(text, reference=s["user"])
+        if not ok_flag:
+            reason = ", ".join(str(x) for x in miss) or "校验未通过"
+            fails.append((s["id"], reason))
+            print(f"  [{i}] ✗ {dt:.1f}s 缺: {reason}")
         else:
             ok += 1
             print(f"  [{i}] ✓ {dt:.1f}s {len(text)} 字")
