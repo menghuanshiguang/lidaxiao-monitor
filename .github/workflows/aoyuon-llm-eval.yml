@@ -74,7 +74,7 @@ jobs:
       - name: 评测
         run: |
           set -o pipefail
-          python tools/eval_llm_endpoint.py \
+          python scripts/eval_llm_endpoint.py \
             --base-url http://127.0.0.1:8090/v1 --model aoyuon \
             --data /tmp/allm/data/sft/test.jsonl \
             --limit ${{ github.event.inputs.limit }} \
