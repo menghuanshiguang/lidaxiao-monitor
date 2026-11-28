@@ -43,9 +43,17 @@ def chat(base_url, api_key, model, system, user, max_tokens, temperature=0.3, ti
     with urllib.request.urlopen(req, timeout=timeout) as r:
         d = json.load(r)
     dt = time.time() - t0
-    msg = (d.get("choices") or [{}])[0].get("message") or {}
+    choice = (d.get("choices") or [{}])[0]
+    msg = choice.get("message") or {}
     text = msg.get("content") or ""
-    # llama.cpp 会把思考过程塞进 reasoning_content，正文在 content
+    reason = msg.get("reasoning_content") or ""
+    fin = choice.get("finish_reason", "?")
+    # llama.cpp 会把 <think> 抽进 reasoning_content；若正文为空说明预算全被思考吃掉
+    if not text.strip() and reason.strip():
+        print(f"      (content 为空, reasoning={len(reason)} 字, finish={fin}, 改用 reasoning)")
+        text = reason
+    else:
+        print(f"      (content={len(text)} 字, reasoning={len(reason)} 字, finish={fin})")
     return text, dt
 
 
