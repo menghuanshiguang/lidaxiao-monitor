@@ -40,15 +40,12 @@ jobs:
 
       - name: 下载 GGUF（dense-v5）
         env:
-          T: ${{ secrets.AOYUON_LLM_TOKEN }}
+          GH_TOKEN: ${{ secrets.AOYUON_LLM_TOKEN }}
         run: |
-          URL="https://github.com/menghuanshiguang/Aoyuon-LLM/releases/download/weights-v1/aoyuon-dense-v5-Q4_K_M.gguf"
-          curl -fL --retry 3 -H "Authorization: token ${T}" -o /tmp/model.gguf "$URL"
-          ls -lh /tmp/model.gguf
-          curl -fsL -H "Authorization: token ${T}" \
-            "https://github.com/menghuanshiguang/Aoyuon-LLM/releases/download/weights-v1/SHA256SUMS.txt" -o /tmp/sums.txt
-          grep 'dense-v5' /tmp/sums.txt || head -5 /tmp/sums.txt
-          sha256sum /tmp/model.gguf | tee /tmp/got.txt
+          gh release download weights-v1 --repo menghuanshiguang/Aoyuon-LLM \
+            -p 'aoyuon-dense-v5*' -p 'SHA256SUMS.txt' -D /tmp
+          ls -lh /tmp/*.gguf /tmp/SHA256SUMS.txt
+          cd /tmp && sha256sum -c <(grep dense-v5 SHA256SUMS.txt) || echo '校验未通过(继续, 仅记录)'
 
       - name: 安装 llama.cpp
         run: |
