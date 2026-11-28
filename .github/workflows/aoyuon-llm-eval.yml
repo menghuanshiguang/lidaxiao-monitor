@@ -1,0 +1,92 @@
+name: Aoyuon-LLM Eval
+
+# 用生产口径（validate_report）评测 Aoyuon-LLM 真机产出
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: '评测样本数 (0=全部 15 条)'
+        type: string
+        default: '3'
+      max_tokens:
+        description: '每样本最大生成 token'
+        type: string
+        default: '4000'
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 克隆 Aoyuon-LLM（私有）
+        env:
+          T: ${{ secrets.AOYUON_LLM_TOKEN }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${T}@github.com/menghuanshiguang/Aoyuon-LLM.git" /tmp/allm
+          du -sh /tmp/allm
+
+      - name: 打上上游补丁（与出货权重同一口径）
+        run: |
+          for p in /tmp/allm/patches/*.patch; do
+            git apply "$p" && echo "ok $(basename $p)" || echo "SKIP $(basename $p)"
+          done
+          git diff --stat | tail -3
+
+      - name: 下载 GGUF（dense-v5）
+        env:
+          T: ${{ secrets.AOYUON_LLM_TOKEN }}
+        run: |
+          URL="https://github.com/menghuanshiguang/Aoyuon-LLM/releases/download/weights-v1/aoyuon-dense-v5-Q4_K_M.gguf"
+          curl -fL --retry 3 -H "Authorization: token ${T}" -o /tmp/model.gguf "$URL"
+          ls -lh /tmp/model.gguf
+          curl -fsL -H "Authorization: token ${T}" \
+            "https://github.com/menghuanshiguang/Aoyuon-LLM/releases/download/weights-v1/SHA256SUMS.txt" -o /tmp/sums.txt
+          grep 'dense-v5' /tmp/sums.txt || head -5 /tmp/sums.txt
+          sha256sum /tmp/model.gguf | tee /tmp/got.txt
+
+      - name: 安装 llama.cpp
+        run: |
+          URL=https://github.com/ggml-org/llama.cpp/releases/download/b12503/llama-b12503-bin-ubuntu-x64.tar.gz
+          curl -fsL "$URL" -o /tmp/lc.tgz && mkdir -p /tmp/lc && tar xzf /tmp/lc.tgz -C /tmp/lc
+          find /tmp/lc -name 'llama-server' -exec cp {} /usr/local/bin/ \;
+          find /tmp/lc \( -name '*.so' -o -name '*.so.*' \) -exec cp {} /usr/local/lib/ \;
+          ldconfig
+          llama-server --version 2>&1 | head -3
+
+      - name: 起服务
+        run: |
+          nohup llama-server -m /tmp/model.gguf --host 127.0.0.1 --port 8090 \
+            -c 16384 -np 1 -t 4 --jinja --no-webui --presence-penalty 0.3 \
+            > /tmp/server.log 2>&1 &
+          for i in $(seq 1 120); do
+            if curl -sf http://127.0.0.1:8090/health >/dev/null; then echo "ready after ${i}0s"; break; fi
+            sleep 10
+          done
+          curl -s http://127.0.0.1:8090/health; tail -5 /tmp/server.log
+
+      - name: 评测
+        run: |
+          python tools/eval_llm_endpoint.py \
+            --base-url http://127.0.0.1:8090/v1 --model aoyuon \
+            --data /tmp/allm/data/sft/test.jsonl \
+            --limit ${{ github.event.inputs.limit }} \
+            --max-tokens ${{ github.event.inputs.max_tokens }} 2>&1 | tee eval.log
+
+      - name: 服务器日志尾部
+        if: always()
+        run: tail -40 /tmp/server.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: llm-eval-${{ github.run_id }}
+          path: |
+            eval.log
+            /tmp/server.log
+          retention-days: 7
