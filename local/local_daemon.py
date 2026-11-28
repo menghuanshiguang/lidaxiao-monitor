@@ -248,12 +248,8 @@ def run_monitor(args, local=True):
     try:
         r = subprocess.run(cmd, cwd=WORKDIR, env=env, check=False)
         log(f"  -> monitor 退出码={r.returncode}")
-        # 必须把退出码交回去: 只 log 不返回的话, 云端入口拿不到失败,
-        # monitor 崩了 job 照样是绿的(2026-11-26 run 45764668848 就是这样)。
-        return r.returncode
     except Exception as e:
         log(f"❌ 本地 monitor 运行异常: {e}")
-        return 1
 
 
 def _ensure_git_user():
@@ -269,10 +265,7 @@ def _push_url():
     return f"https://oauth2:{token}@github.com/{REPO}.git" if token else f"https://github.com/{REPO}.git"
 
 
-#: 章节/清单括号里的 id: B 站 `BV...`, 微博 `wb<id>` (与 lidaxiao.report.render.CHAPTER_ID 一致)。
-#: 不认 wb 的话, 微博章节会被当成"非视频顶层节"搬到文末, 重跑还会因编号变化叠出第二份。
-ITEM_ID = r"(?:BV|wb)\w+"
-_SEC_RE = re.compile(r"^## 视频\d+:《(.+?)》\s*\(?(" + ITEM_ID + r")\)?\s*$", re.M)
+_SEC_RE = re.compile(r"^## 视频\d+:《(.+?)》\s*\(?(BV\w+)\)?\s*$", re.M)
 
 
 def _digest_maps(text):
@@ -294,7 +287,7 @@ def _digest_maps(text):
             if m:
                 sums[m.group(1).strip()] = ln
         elif in_list and ln.startswith("- "):
-            m = re.search(r"\((" + ITEM_ID + r")\)", ln)
+            m = re.search(r"\((BV\w+)\)", ln)
             if m:
                 lists[m.group(1)] = ln
     return sums, lists
@@ -344,7 +337,7 @@ def _merge_report(new_text, old_text):
     - 摘要 / 清单按合并后的章节顺序重建
     """
     # 真实日报的标题是 `## 视频1:《…》 (BV…)`(冒号后无空格), 这里两种写法都容忍
-    sec_re = re.compile(r"^##\s*视频\d+\s*[:：]\s*《(.+?)》\s*\(?(" + ITEM_ID + r")\)?\s*$")
+    sec_re = re.compile(r"^##\s*视频\d+\s*[:：]\s*《(.+?)》\s*\(?(BV\w+)\)?\s*$")
     _h, old_blocks = _split_top(old_text.splitlines())
     _h2, new_blocks = _split_top(new_text.splitlines())
 
@@ -378,19 +371,7 @@ def _merge_report(new_text, old_text):
 
     new_other = other_blocks(new_blocks)
     old_other = other_blocks(old_blocks)
-    # 动态节的同标题块不许「新覆盖旧」: 新报告只带本轮新抓的几条, 覆盖就把已发布
-    # 的整段删了(2026-11-26 线上 13 条只剩 1 条, state 已记录, 当天补不回来)。
-    # 按 `<!-- dynamic:id -->` 合并, 旧块字节不动 + 时间倒序。
-    from lidaxiao.report.render import DYNAMIC_SECTION, merge_dynamic_sections
-    others = []
-    for k in new_other:
-        b = new_other[k]
-        if k == DYNAMIC_SECTION and k in old_other:
-            merged = merge_dynamic_sections("\n".join(b[1:]),
-                                            "\n".join(old_other[k][1:]))
-            others.append(merged.splitlines())
-        else:
-            others.append(b)
+    others = [new_other[k] for k in new_other]
     for k, b in old_other.items():
         if k not in new_other:
             others.append(b)
@@ -579,21 +560,10 @@ def commit_state(args, tag="local"):
 
 
 def publish_reports(args, tag="local"):
-    """把生成的 reports/ 自动提交并推送到 GitHub docs/reports; tag 标识 local/cloud
-
-    跨源替换的删节落在这里, 因为这是报告唯一的写盘点: 线上真正发布的是
-    `docs/reports/<date>.md`(合并的 old 侧), 只改本地 `reports/` 那份永远不生效;
-    而删 old 侧又会被 `_merge_report`「旧有新无的节原样补回」搬回来。所以删除只在
-    `merged` 上、写盘之前做一次(run 45939046960 证明前两处都不行)。
-    """
-    from lidaxiao.report import crossreplace
-    from lidaxiao.textutil import read_text, sweep_temp_files, write_text
-
+    """把生成的 reports/ 自动提交并推送到 GitHub docs/reports; tag 标识 local/cloud"""
     reports_dir = os.path.join(WORKDIR, "reports")
     docs_dir = os.path.join(WORKDIR, "docs", "reports")
-    handoff = crossreplace.load_handoff()      # 读即消费: 一份决定只用一次
-    drops = handoff["drops"]
-    if not os.path.isdir(reports_dir) and not drops:
+    if not os.path.isdir(reports_dir):
         log("没有 reports/ 目录, 跳过发布")
         return
     baseline = datetime.datetime.now(CN_TZ).date() - datetime.timedelta(days=2)
@@ -613,61 +583,38 @@ def publish_reports(args, tag="local"):
             return False
 
     daily = sorted(f for f in os.listdir(reports_dir)
-                   if f.endswith(".md") and re.match(r"^\d{4}-\d{2}-\d{2}\.md$", f) and is_recent(f)) \
-        if os.path.isdir(reports_dir) else []
-    # 待处理日期 = 本 run 新写的日报 ∪ 待删微博节所在的已发布报告。后者必不可少:
-    # 云端 checkout 后 reports/ 是空的, 微博节只在 docs/reports 那份里。
-    dates = {f[:-3] for f in daily}
-    for pair in drops:
-        d = pair.get("weibo_date") or ""
-        if re.match(r"^\d{4}-\d{2}-\d{2}$", d) and os.path.exists(
-                os.path.join(docs_dir, d + ".md")):
-            dates.add(d)
-    if not dates:
+                   if f.endswith(".md") and re.match(r"^\d{4}-\d{2}-\d{2}\.md$", f) and is_recent(f))
+    if not daily:
         log("没有最近(昨天以来)日报文件, 跳过发布")
         return
 
     os.makedirs(docs_dir, exist_ok=True)
-    removed_total = 0
-    for date in sorted(dates):
-        f = date + ".md"
+    for f in daily:
         src = os.path.join(reports_dir, f)
         dst = os.path.join(docs_dir, f)
-        has_src, has_dst = os.path.exists(src), os.path.exists(dst)
-        try:
-            new_text = read_text(src) if has_src else ""
-            if has_src and has_dst:
-                merged = _merge_report(new_text, read_text(dst))
+        if os.path.exists(dst):
+            try:
+                old_text = open(dst, encoding="utf-8").read()
+                new_text = open(src, encoding="utf-8").read()
+                merged = _merge_report(new_text, old_text)
+                with open(dst, "w", encoding="utf-8") as fout:
+                    fout.write(merged)
                 log(f"报告已合并: {f}")
-            elif has_dst:
-                merged = read_text(dst)        # 本 run 没写这份, 只可能有待删的微博节
-            else:
-                merged = new_text
-        except Exception as e:
-            log(f"⚠️ 合并报告失败({f}), 回退为覆盖: {e}")
-            if has_src:
+            except Exception as e:
+                log(f"⚠️ 合并报告失败({f}), 回退为覆盖: {e}")
                 shutil.copy2(src, dst)
-            continue
-        if not merged.strip():
-            continue
-        out, removed = crossreplace.drop_from_text(merged, drops)
-        removed_total += removed
-        if has_src or removed:
-            write_text(dst, out)               # 原子写: 中断也不留半份
-    # 重建 latest.md / index.md: 必须在本轮删节之后, 否则 latest 还是删节前那份
-    sweep_temp_files(docs_dir, min_age_seconds=0)   # 发布被序列化, 这里的 tmp 都是死进程留的
+        else:
+            shutil.copy2(src, dst)
+    # latest.md = 最新日报
+    latest = daily[-1]
+    shutil.copy2(os.path.join(docs_dir, latest), os.path.join(docs_dir, "latest.md"))
+    # 重建 index.md
     index_daily = sorted(f for f in os.listdir(docs_dir)
                          if re.match(r"^\d{4}-\d{2}-\d{2}\.md$", f))
-    if index_daily:
-        shutil.copy2(os.path.join(docs_dir, index_daily[-1]),
-                     os.path.join(docs_dir, "latest.md"))
     links = "\n".join(f"- [{f[:-3]}](./{f})" for f in index_daily)
     with open(os.path.join(docs_dir, "index.md"), "w", encoding="utf-8") as f:
         f.write("# 📺 李大霄视频日报索引\n\n" + links + "\n")
 
-    log(f"跨源替换(微博节已删)={removed_total}")
-    log(f"报告节: 追加={handoff['added']} 删除={removed_total} "
-        f"净增={handoff['added'] - removed_total}")
     log("复制报告到 docs/reports 完成, 准备 git 提交推送")
     try:
         subprocess.run(["git", "add", "docs/reports", "state"], cwd=WORKDIR,
@@ -683,49 +630,8 @@ def publish_reports(args, tag="local"):
                        cwd=WORKDIR, check=True, capture_output=True, timeout=30)
         if _push():
             log("✅ 报告已提交并推送")
-            # 建议只挂在**日报发布成功之后**: 日报没产出就不生成, 宁可空一天,
-            # 也不许拿旧内容糊一份新的。它自己再提交一笔, 失败只记日志。
-            _publish_signal(args, daily, tag)
     except Exception as e:
         log(f"⚠️ 报告发布失败: {e}")
-
-
-def _publish_signal(args, daily, tag="cloud"):
-    """生成/发布当日操作建议 (docs/signal/)。异常一律吞掉: 不许影响日报, 也不许弄红 run。"""
-    try:
-        from lidaxiao.config import load_config, load_llm_key
-        from lidaxiao.report import signal as sg
-        from lidaxiao.textutil import read_text
-
-        dates = sorted({f[:-3] for f in daily or []})
-        if not dates:
-            log("建议: 本 run 没有发布日报, 不生成")
-            return
-        date = dates[-1]
-        text = read_text(os.path.join(WORKDIR, "docs", "reports", f"{date}.md"), "")
-        if not text.strip():
-            log(f"⚠️ 建议: 找不到已发布的 {date} 日报, 跳过生成")
-            return
-        sig, sections, dropped = sg.generate(
-            date, text, cfg=load_config(getattr(args, "config", None)),
-            api_key=load_llm_key(), prev=sg.load_prev())
-        out = sg.write_signal(sig, sections)
-        log(f"📌 建议: {date} {sig['stance']}/{sig['action']} 强度={sig['strength']} "
-            f"状态={sig['status']} 引用={len(sig['citations'])} 丢弃={len(dropped)} -> {out}")
-        subprocess.run(["git", "add", "docs/signal"], cwd=WORKDIR, check=True,
-                       capture_output=True, timeout=30)
-        _ensure_git_user()
-        diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=WORKDIR,
-                              capture_output=True, timeout=30)
-        if diff.returncode == 0:
-            log("建议无变化, 跳过提交")
-            return
-        subprocess.run(["git", "commit", "-m", f"docs: update signal [{tag}] [skip ci]"],
-                       cwd=WORKDIR, check=True, capture_output=True, timeout=30)
-        if _push():
-            log("✅ 建议已提交并推送")
-    except Exception as e:
-        log(f"⚠️ 建议生成/发布失败 (已忽略): {type(e).__name__}: {e}")
 
 
 def sync_state_from_remote():
