@@ -51,10 +51,14 @@ jobs:
         run: |
           URL=https://github.com/ggml-org/llama.cpp/releases/download/b12503/llama-b12503-bin-ubuntu-x64.tar.gz
           curl -fsL "$URL" -o /tmp/lc.tgz && mkdir -p /tmp/lc && tar xzf /tmp/lc.tgz -C /tmp/lc
-          find /tmp/lc -name 'llama-server' -exec cp {} /usr/local/bin/ \;
-          find /tmp/lc \( -name '*.so' -o -name '*.so.*' \) -exec cp {} /usr/local/lib/ \;
-          ldconfig
-          llama-server --version 2>&1 | head -3
+          BIN=$(find /tmp/lc -name llama-server -type f | head -1)
+          DIR=$(dirname "$BIN")
+          echo "目录=$DIR"
+          ls "$DIR" | head -5
+          echo "$DIR" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$DIR" >> "$GITHUB_ENV"
+          chmod +x "$BIN"
+          LD_LIBRARY_PATH="$DIR" "$BIN" --version 2>&1 | head -3
 
       - name: 起服务
         run: |
