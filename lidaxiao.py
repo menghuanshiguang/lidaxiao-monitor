@@ -26,15 +26,13 @@ def run_once(args):
         ld.log("云端开始处理")
         ld.reset_local_state()
         rc = ld.run_monitor(args, local=False)
-        # 报告照发(崩之前跑出来的那几节不该丢), 但退出码照传 —— 否则 monitor 失败
-        # 会被这个 return 0 吃掉, workflow 的 job 变成绿的, "run success" 不再等于
-        # "报告产出"(2026-11-26 那次一轮零报告, job 却是 success)。
-        ld.publish_reports(args, tag="cloud")
-        return rc
+        # 即使 monitor 失败也发布已写出的节；两者都失败时保留 monitor 的原始退出码。
+        published = ld.publish_reports(args, tag="cloud")
+        return rc or int(not published)
     else:
         ok = ld.run_slot(args)
         if ok is False:
-            ld.log("❌ 本地认领失败告警, 本次运行退出")
+            ld.log("❌ 本地执行失败（认领或日报发布未成功）")
             return 1
         return 0
 

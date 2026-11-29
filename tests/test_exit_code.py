@@ -7,10 +7,13 @@
 run_once 1。
 """
 import importlib.util
-import io
 import os
 import sys
 import types
+from contextlib import ExitStack
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
@@ -73,7 +76,10 @@ try:
     published = []
     LD.claim_is_fresh = lambda: False
     LD.reset_local_state = lambda: None
-    LD.publish_reports = lambda args, tag="local": published.append(tag)
+    def _published(args, tag="local"):
+        published.append(tag)
+        return True
+    LD.publish_reports = _published
 
     LD.run_monitor = lambda args, local=True: 1
     got = L.run_once(ARGS)
@@ -103,6 +109,54 @@ finally:
     (LD.run_monitor, LD.publish_reports, LD.claim_is_fresh,
      LD.reset_local_state, LD.log, LD.run_slot, LD.subprocess.run) = _orig
     os.environ.pop("GITHUB_ACTIONS", None)
+
+print("== run_once -> 真正落盘 -> _push 有界重试 -> 退出码 ==")
+from lidaxiao.report import crossreplace as CR  # noqa: E402
+
+
+def publish_case(outcomes, monitor_rc=0, diff_rc=1, cloud=True):
+    # 只桩外部操作；run_once、报告写盘和 _push 的重试循环都跑真的。
+    name = "2026-11-28.md"
+    with TemporaryDirectory() as tmp, ExitStack() as stack:
+        src = Path(tmp, "reports", name)
+        src.parent.mkdir()
+        original = Path(ROOT, "docs", "reports", name).read_bytes()
+        src.write_bytes(original)
+
+        def mock(obj, key, **kw):
+            return stack.enter_context(patch.object(obj, key, **kw))
+
+        mock(L, "is_cloud", return_value=cloud)
+        mock(LD, "WORKDIR", new=tmp)
+        mock(CR, "WORKDIR", new=tmp)
+        mock(LD, "log")
+        mock(LD, "claim_is_fresh", return_value=False)
+        mock(LD, "run_monitor", return_value=monitor_rc)
+        if not cloud:
+            for attr, value in (("cloud_report_exists", False), ("cloud_run_in_progress", False),
+                                ("set_local_claimed", True), ("sync_state_from_remote", None),
+                                ("commit_state", None), ("stop_ollama_model", None),
+                                ("clear_local_claimed", None)):
+                mock(LD, attr, return_value=value)
+        mock(LD.subprocess, "run", side_effect=lambda cmd, **kw: _R(diff_rc if cmd[1] == "diff" else 0))
+        mock(LD, "_push_url", return_value="offline")
+        attempt = mock(LD, "_push_attempt", side_effect=outcomes)
+        mock(LD.time, "sleep")
+        signal = mock(LD, "_publish_signal")
+        rc = L.run_once(ARGS)
+        dst = Path(tmp, "docs", "reports", name)
+        kept = dst.read_bytes()
+        print(f"  cloud={cloud} monitor={monitor_rc} attempts={attempt.call_count} "
+              f"exit={rc} bytes={len(original)}->{len(kept)}")
+        return rc, attempt.call_count, kept == original, signal.call_count
+
+
+# (入口退出码, 真实重试次数, 发布副本是否与输入逐字节相等, 信号生成次数)
+chk("云端: 三次失败 => 红, 报告仍在, 不发信号", publish_case([False] * 3) == (1, 3, True, 0))
+chk("monitor 和发布都失败 => 原样保留 monitor 的退出码", publish_case([False] * 3, 7) == (7, 3, True, 0))
+chk("重试成功 => 绿, 成功后才发信号", publish_case([False, True]) == (0, 2, True, 1))
+chk("没有暂存差异 => 正常空转, 不推送", publish_case([], diff_rc=0) == (0, 0, True, 0))
+chk("本地一次执行也传出报告推送失败", publish_case([False] * 3, cloud=False) == (1, 3, True, 0))
 
 print(f"\n{OK} passed, {FAIL} failed")
 raise SystemExit(1 if FAIL else 0)

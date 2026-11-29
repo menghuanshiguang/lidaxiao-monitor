@@ -555,7 +555,7 @@ def _push():
             wait = PUSH_BACKOFF_SECONDS * (2 ** (attempt - 1))
             log(f"⚠️ 推送失败, {wait}s 后重试 ({attempt}/{PUSH_MAX_ATTEMPTS})")
             time.sleep(wait)
-    log(f"❌ 推送连续 {PUSH_MAX_ATTEMPTS} 次失败, 放弃本轮推送 (报告已落盘, 下次 run 会带上)")
+    log(f"❌ 推送连续 {PUSH_MAX_ATTEMPTS} 次失败，本地提交保留，未推送到远端")
     return False
 
 
@@ -578,8 +578,8 @@ def commit_state(args, tag="local"):
         log(f"⚠️ state 提交失败: {e}")
 
 
-def publish_reports(args, tag="local"):
-    """把生成的 reports/ 自动提交并推送到 GitHub docs/reports; tag 标识 local/cloud
+def publish_reports(args, tag="local") -> bool:
+    """发布成功或无需发布返回 True；报告提交或推送失败返回 False，保留磁盘文件。
 
     跨源替换的删节落在这里, 因为这是报告唯一的写盘点: 线上真正发布的是
     `docs/reports/<date>.md`(合并的 old 侧), 只改本地 `reports/` 那份永远不生效;
@@ -595,7 +595,7 @@ def publish_reports(args, tag="local"):
     drops = handoff["drops"]
     if not os.path.isdir(reports_dir) and not drops:
         log("没有 reports/ 目录, 跳过发布")
-        return
+        return True
     baseline = datetime.datetime.now(CN_TZ).date() - datetime.timedelta(days=2)
     # force 处理旧视频时报告按视频发布日命名(早于 baseline), 但本 run 刚写过 -> 也要发布
     mtime_cut = time.time() - 6 * 3600
@@ -625,7 +625,7 @@ def publish_reports(args, tag="local"):
             dates.add(d)
     if not dates:
         log("没有最近(昨天以来)日报文件, 跳过发布")
-        return
+        return True
 
     os.makedirs(docs_dir, exist_ok=True)
     removed_total = 0
@@ -678,16 +678,18 @@ def publish_reports(args, tag="local"):
                               capture_output=True, timeout=30)
         if diff.returncode == 0:
             log("报告无变化, 跳过提交")
-            return
+            return True
         subprocess.run(["git", "commit", "-m", f"docs: update reports [{tag}] [skip ci]"],
                        cwd=WORKDIR, check=True, capture_output=True, timeout=30)
-        if _push():
-            log("✅ 报告已提交并推送")
-            # 建议只挂在**日报发布成功之后**: 日报没产出就不生成, 宁可空一天,
-            # 也不许拿旧内容糊一份新的。它自己再提交一笔, 失败只记日志。
-            _publish_signal(args, daily, tag)
+        if not _push():
+            return False
     except Exception as e:
         log(f"⚠️ 报告发布失败: {e}")
+        return False
+    log("✅ 报告已提交并推送")
+    # 建议单独提交；它自己的失败不改变已发布日报的结果。
+    _publish_signal(args, daily, tag)
+    return True
 
 
 def _publish_signal(args, daily, tag="cloud"):
@@ -800,12 +802,11 @@ def run_slot(args):
         sync_state_from_remote()   # 先同步云端 state, 本地受制于云端
         reset_local_state()
         run_monitor(args)
-        publish_reports(args)
+        return publish_reports(args)
     finally:
         commit_state(args, "local")   # 没日报/异常时也提交 state, 避免脏状态挡下次 pull
         stop_ollama_model(model)   # 提交报告后停止大模型, 释放内存
         clear_local_claimed()
-    return True
 
 
 def main():
