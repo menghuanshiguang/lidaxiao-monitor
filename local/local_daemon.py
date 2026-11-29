@@ -331,6 +331,17 @@ def _split_top(lines):
     return head, blocks
 
 
+def _join_top(blocks):
+    """接回 _split_top 的块：已有尾部空行只补行终止符，否则补一个空行分隔。"""
+    parts = []
+    for block in blocks:
+        if parts:
+            last_line = parts[-1].rsplit("\n", 1)[-1]
+            parts.append("\n\n" if last_line.strip() else "\n")
+        parts.append(block)
+    return "".join(parts)
+
+
 _VIDEO_HEAD_RE = re.compile(r"^##\s*视频\d*[:：]")
 
 
@@ -343,6 +354,8 @@ def _merge_report(new_text, old_text):
       动态节连同声明会被静默吃掉, 而 state 里这些 id 仍是「已见」, 当天补不回来。
     - 摘要 / 清单按合并后的章节顺序重建
     """
+    if new_text == old_text:
+        return old_text  # 没有增量，不重新渲染历史报告的排版
     # 真实日报的标题是 `## 视频1:《…》 (BV…)`(冒号后无空格), 这里两种写法都容忍
     sec_re = re.compile(r"^##\s*视频\d+\s*[:：]\s*《(.+?)》\s*\(?(" + ITEM_ID + r")\)?\s*$")
     _h, old_blocks = _split_top(old_text.splitlines())
@@ -411,7 +424,7 @@ def _merge_report(new_text, old_text):
             break
         title_part.append(ln)
 
-    body = "\n\n".join(merged_secs)
+    body = _join_top(merged_secs)
     # 重新编号章节 (合并后序号可能重复)
     n_gen = (i for i in range(1, 100))
     body = re.sub(r"^## 视频\d+:", lambda m: f"## 视频{next(n_gen)}:", body, flags=re.M)
@@ -426,12 +439,8 @@ def _merge_report(new_text, old_text):
     header = "\n".join(title_part).rstrip()
     header += "\n\n## 今日摘要\n" + "\n".join(sum_lines)
     header += "\n\n## 视频清单\n" + "\n".join(list_lines)
-    out = header + "\n\n" + body
-    for blk in others:
-        text = "\n".join(blk).strip("\n")
-        if text:
-            out = out.rstrip() + "\n\n" + text
-    return out.rstrip() + "\n"
+    blocks = [header, body] + ["\n".join(blk) for blk in others]
+    return _join_top(blocks).rstrip("\n") + "\n"
 
 
 def _pull_rebase(push_url):
@@ -636,11 +645,12 @@ def publish_reports(args, tag="local") -> bool:
         has_src, has_dst = os.path.exists(src), os.path.exists(dst)
         try:
             new_text = read_text(src) if has_src else ""
+            old_text = read_text(dst) if has_dst else ""
             if has_src and has_dst:
-                merged = _merge_report(new_text, read_text(dst))
+                merged = _merge_report(new_text, old_text)
                 log(f"报告已合并: {f}")
             elif has_dst:
-                merged = read_text(dst)        # 本 run 没写这份, 只可能有待删的微博节
+                merged = old_text              # 本 run 没写这份, 只可能有待删的微博节
             else:
                 merged = new_text
         except Exception as e:
@@ -652,8 +662,8 @@ def publish_reports(args, tag="local") -> bool:
             continue
         out, removed = crossreplace.drop_from_text(merged, drops)
         removed_total += removed
-        if has_src or removed:
-            write_text(dst, out)               # 原子写: 中断也不留半份
+        if out != old_text:
+            write_text(dst, out)               # 无变化时连换行编码也不重写
     # 重建 latest.md / index.md: 必须在本轮删节之后, 否则 latest 还是删节前那份
     sweep_temp_files(docs_dir, min_age_seconds=0)   # 发布被序列化, 这里的 tmp 都是死进程留的
     index_daily = sorted(f for f in os.listdir(docs_dir)

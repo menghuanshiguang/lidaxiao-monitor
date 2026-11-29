@@ -6,16 +6,21 @@ id 仍是「已见」, 当天补不回来。
 
 local_daemon.py 顶部 import requests(本机没有), 这里给个占位模块再导入。
 """
+import hashlib
 import os
 import sys
 import types
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 sys.modules.setdefault("requests", types.ModuleType("requests"))
 
-from lidaxiao.report import render as R  # noqa: E402
+from lidaxiao.report import crossreplace as CR, render as R  # noqa: E402
+from local import local_daemon as LD  # noqa: E402
 from local.local_daemon import _merge_report  # noqa: E402
 
 OK = FAIL = 0
@@ -152,6 +157,55 @@ chk("仍是视频章节, 没被当成独立小节搬到文末",
     len([l for l in m5.splitlines() if l.startswith("## 视频")]) == 2,
     [l for l in m5.splitlines() if l.startswith("## 视频")])
 chk("source=weibo 标记还在", "source=weibo" in m5, m5[:300])
+
+print("== 生产发布入口: 真实日报自合并、混合增量重放均不漂移 ==")
+# 在临时 checkout 里写文件；只截断 git/网络，保留 publish_reports 的真实合并与落盘。
+name = "2026-11-28.md"
+original = (Path(ROOT) / "docs" / "reports" / name).read_bytes()
+args = types.SimpleNamespace(config=None, force=False)
+with (TemporaryDirectory() as tmp, patch.object(LD, "WORKDIR", tmp), patch.object(CR, "WORKDIR", tmp),
+      patch.object(LD, "log"), patch.object(LD.subprocess, "run", return_value=types.SimpleNamespace(returncode=0))):
+    src = Path(tmp, "reports", name)
+    dst = Path(tmp, "docs", "reports", name)
+    src.parent.mkdir()
+    dst.parent.mkdir(parents=True)
+    dst.write_bytes(original)
+
+    def publish(data):
+        src.write_bytes(data)
+        LD.publish_reports(args, tag="cloud")
+        return dst.read_bytes()
+
+    first = publish(original)
+    second = publish(first)
+    print("  自合并 bytes:", len(original), "->", len(first), "->", len(second),
+          "SHA256:", hashlib.sha256(second).hexdigest())
+    chk("第一遍与真实日报逐字节相同", first == original)
+    chk("结果再自合并仍是原始字节", second == original)
+
+    # 只追加一支新片：不能只给相同输入做短路，导致未重跑的旧节仍逐次长出空行。
+    # 两个段落之间故意留两个空行，第一段末尾的双空格是 Markdown 硬换行。
+    key, title = "BVtestReplay", "增量测试"
+    paragraphs = "第一段  \n\n\n第二段"
+    fragment = ("# 📺 李大霄视频日报 2026-11-28\n\n## 今日摘要\n"
+                f"- 视频《{title}》: 新摘要\n\n## 视频清单\n- [23:59] {title} ({key})\n\n"
+                f"## 视频1:《{title}》 ({key})\n\n{paragraphs}\n").encode()
+    dst.write_bytes(original)
+    merged_once = publish(fragment)
+    merged_twice = publish(fragment)
+    before = set(R.parse_report(original.decode())["sections"])
+    chk("旧视频都保留且新片只追加一次", set(R.parse_report(merged_once.decode())["sections"]) == before | {key}
+        and merged_once.count(f"({key})".encode()) == 2)
+    chk("同一增量再发布无字节变化", merged_twice == merged_once)
+    chk("正文段内的空行和 Markdown 行尾空格保留", paragraphs in merged_twice.decode().replace("\r\n", "\n"))
+    boundary = "\n## 李大霄动态"
+    old_blocks = original.decode().replace("\r\n", "\n").split(boundary, 1)[0].split("\n## 视频1:", 1)[1]
+    new_blocks = merged_once.decode().replace("\r\n", "\n").split("\n## 视频1:", 1)[1]
+    chk("追加时原有视频之间的分隔也不变", new_blocks.startswith(old_blocks))
+    chk("旧动态节连同末行声明原样保留", merged_twice.partition(R.DYNAMIC_SECTION.encode())[2]
+        == original.partition(R.DYNAMIC_SECTION.encode())[2])
+    chk("latest 和发布的日报逐字节一致", (dst.parent / "latest.md").read_bytes() == merged_twice)
+    print("  增量重放 bytes:", len(original), "->", len(merged_once), "->", len(merged_twice))
 
 print(f"\n{OK} passed, {FAIL} failed")
 raise SystemExit(1 if FAIL else 0)
