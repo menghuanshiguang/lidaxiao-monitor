@@ -14,6 +14,22 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v4
 
+      # 防「整棵树被退回旧版」第三次。2026-11-26(f9908264) 与 2026-11-28(8145755) 两次
+      # 都是拿一棵过期工作树 add -A 提上去的: 微博源、信号模块、docs/signal 一起消失,
+      # 而单测仍然全绿(测试文件也一起没了)。三个关键路径缺一个就直接红, 不等单测去发现。
+      - name: "前置断言: 关键路径必须存在(防仓库退回旧版)"
+        run: |
+          miss=0
+          for f in lidaxiao/sources/weibo.py lidaxiao/report/signal.py docs/signal/latest.json; do
+            if [ -e "$f" ]; then
+              echo "  ok  $f"
+            else
+              echo "::error::关键路径缺失: $f —— 仓库可能又被退回旧版"
+              miss=1
+            fi
+          done
+          exit $miss
+
       - name: 安装 Python 3.12
         uses: actions/setup-python@v5
         with:
