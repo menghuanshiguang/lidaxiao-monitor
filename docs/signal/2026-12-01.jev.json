@@ -47,7 +47,7 @@
         }
       },
       "response": {
-        "id": "decision_9ea27f8cba4fab148113270db440f8f0",
+        "id": "decision_92f7518d42b7ce46eea19f8f3720ae29",
         "model": "jev-latest",
         "answers": {
           "direction": {
@@ -62,7 +62,7 @@
           },
           "overreach": {
             "type": "noul",
-            "noul": 0.75
+            "noul": 0.69
           },
           "risk": {
             "type": "noul",
@@ -70,8 +70,8 @@
           },
           "quality": {
             "type": "score",
-            "score": 1.03,
-            "confidence": 0.3,
+            "score": 1.02,
+            "confidence": 0.28,
             "legend": {
               "0": {
                 "label": "poor",
@@ -87,8 +87,8 @@
               }
             },
             "probabilities": {
-              "0": 0.22,
-              "1": 0.53,
+              "0": 0.23,
+              "1": 0.52,
               "2": 0.25
             }
           }
@@ -101,9 +101,9 @@
         },
         "provider": "typesafe"
       },
-      "response_sha256": "605f5e826ff015db75c188a12aa2bb28ff0a964b497dc4b0dd2e227e86f7c118",
+      "response_sha256": "6f11566c73dd29bad9183dba8c62a6047467975d243867f4d8efda7d2a48fa17",
       "annotations": [
-        "overreach=0.75 → 可能超出原话"
+        "overreach=0.69 → 可能超出原话"
       ],
       "error": ""
     },
@@ -152,22 +152,22 @@
         }
       },
       "response": {
-        "id": "decision_0e842e252fddf667f4cd833a01d56b3f",
+        "id": "decision_c59b39781d1192b1b8ce63517ad6b6a0",
         "model": "jev-latest",
         "answers": {
           "direction": {
             "type": "choice",
             "choice": "neutral",
-            "confidence": 0.94,
+            "confidence": 0.96,
             "probabilities": {
-              "bull": 0.04,
+              "bull": 0.03,
               "bear": 0.0,
-              "neutral": 0.96
+              "neutral": 0.97
             }
           },
           "overreach": {
             "type": "noul",
-            "noul": 0.92
+            "noul": 0.89
           },
           "risk": {
             "type": "noul",
@@ -175,7 +175,7 @@
           },
           "quality": {
             "type": "score",
-            "score": 1.27,
+            "score": 1.25,
             "confidence": 0.17,
             "legend": {
               "0": {
@@ -192,9 +192,9 @@
               }
             },
             "probabilities": {
-              "0": 0.14,
+              "0": 0.15,
               "1": 0.45,
-              "2": 0.41
+              "2": 0.4
             }
           }
         },
@@ -206,9 +206,9 @@
         },
         "provider": "typesafe"
       },
-      "response_sha256": "4d62f6b4d1672ee910d3c05effc6eff90a92aee33fe749c2f914a40ae43a3eee",
+      "response_sha256": "c0d02338fad4988aaa00c736b4837de230667ba49148a8a9c3dee3d49ea0b3cd",
       "annotations": [
-        "overreach=0.92 → 可能超出原话"
+        "overreach=0.89 → 可能超出原话"
       ],
       "error": ""
     }
