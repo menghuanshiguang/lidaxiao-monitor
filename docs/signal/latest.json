@@ -4,16 +4,28 @@
   "stance": "中性",
   "action": "观望",
   "strength": 1,
-  "horizon": "长线",
+  "horizon": "中线",
   "assets": [],
   "levels": [],
-  "key_points": [],
-  "citations": [],
+  "key_points": [
+    "本期视频未涉及具体行情判断，无明确多空方向",
+    "报告明确本期无点位、涨跌幅、量能等数值依据",
+    "操作含义为不适用，未给出仓位或触发条件",
+    "“所以就会被骗”仅为通用风险警示，不针对特定市场标的或板块",
+    "片尾为荐书、加粉丝团与免责声明，无行情方向信号"
+  ],
+  "citations": [
+    {
+      "text": "本期无点位/涨跌幅/量能等数值依据",
+      "video": "BV1TB1aziEZ5",
+      "time": "16:06"
+    }
+  ],
   "change": "维持",
   "coverage": {
     "videos": 1,
     "weibo": 0
   },
-  "status": "degraded",
+  "status": "ok",
   "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议"
 }
