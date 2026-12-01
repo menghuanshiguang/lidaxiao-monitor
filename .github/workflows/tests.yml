@@ -35,10 +35,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 安装单测依赖 (pyflakes / numpy / pillow)
+      - name: 安装单测依赖 (pyflakes / numpy / pillow / requests)
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install pyflakes numpy pillow opencv-python-headless
+          python3 -m pip install pyflakes numpy pillow opencv-python-headless requests
+
+      # requests 是 requirements.txt 里的运行依赖，也是 local/local_daemon.py 的顶层 import；
+      # 少了它，任何 import local_daemon 的用例都会 ModuleNotFoundError 而非断言失败，
+      # 2026-12-01 的 c3fd178 就是这样把 tests 门禁弄红的。装完先断言它真能导入。
 
       - name: 安装 ripgrep (run_all.sh 用 rg 过滤 undefined name)
         run: |
@@ -53,6 +57,9 @@ jobs:
 
       - name: "前置断言: ripgrep 必须可用"
         run: command -v rg
+
+      - name: "前置断言: requests 必须可导入 (local_daemon 的顶层依赖)"
+        run: python3 -c "import requests; print('requests', requests.__version__)"
 
       - name: 单测 + 静态检查 (tests/run_all.sh)
         run: bash tests/run_all.sh
