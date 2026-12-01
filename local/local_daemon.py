@@ -758,6 +758,22 @@ def _advice_direction(text):
     return ""
 
 
+def _fmt_point(s):
+    """把 1899564690616.6875 元 这类原始大数换成亿/万, 免得点位行没法看。"""
+    m = re.search(r"(\d+(?:\.\d+)?)\s*元", s)
+    if not m:
+        return s
+    try:
+        v = float(m.group(1))
+    except ValueError:
+        return s
+    if v >= 1e8:
+        return s.replace(m.group(0), f"{v / 1e8:.0f} 亿元")
+    if v >= 1e4:
+        return s.replace(m.group(0), f"{v / 1e4:.0f} 万元")
+    return s
+
+
 def _prediction_payload(date, advice_text=""):
     """模型预测的正文 + 结构化数据。两边同源, 保证 md 与 latest.json 说的是同一件事。
 
@@ -803,14 +819,18 @@ def _prediction_payload(date, advice_text=""):
 
     concl = ""
     points = []
+    in_points = False
     for ln in model_md.splitlines():
+        if ln.startswith("## "):
+            in_points = ln.strip().startswith("## 点位")
+            continue
         if not ln.startswith("- "):
             continue
         body = ln[2:].strip()
-        if body.startswith("结论:") and not concl:
+        if in_points:
+            points.append(_fmt_point(body.split("（")[0].strip()))
+        elif body.startswith("结论:") and not concl:
             concl = body.split(":", 1)[1].strip()
-        elif body.startswith(("上证 ", "沪深300 ", "两市成交额")):
-            points.append(body.split("（")[0].strip())
     if concl:
         lines.append(f"- 模型信号结论: {concl}")
     if points:
