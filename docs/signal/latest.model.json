@@ -109,9 +109,9 @@
     {
       "key": "brent",
       "name": "布伦特原油",
-      "value": 91.4405,
+      "value": 91.0515,
       "unit": "美元/桶",
-      "change_pct": 1.12,
+      "change_pct": 0.68,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -149,7 +149,7 @@
     {
       "key": "cnh",
       "name": "离岸人民币USD/CNH",
-      "value": 6.656,
+      "value": 6.6582,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -159,7 +159,7 @@
     {
       "key": "copper",
       "name": "铜价",
-      "value": 12272.26,
+      "value": 12272.28,
       "unit": "美元",
       "change_pct": 1.47,
       "quality": "high",
@@ -169,9 +169,9 @@
     {
       "key": "dollar_index",
       "name": "美元指数",
-      "value": 104.20089999999999,
+      "value": 104.1808,
       "unit": "点",
-      "change_pct": 0.5179897752483731,
+      "change_pct": 0.48326420372335477,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -179,9 +179,9 @@
     {
       "key": "gold",
       "name": "黄金",
-      "value": 3676.2,
+      "value": 3682.95,
       "unit": "美元/盎司",
-      "change_pct": 0.28,
+      "change_pct": 0.47,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -255,63 +255,82 @@
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "上证指数当日点位，可作大盘位置的参照基准。"
+      "note": "指数点位，报告未给出量化判断"
     },
     {
       "asset": "沪深300",
-      "indicator": "hs300_pe",
-      "value": 12.91,
-      "unit": "",
-      "quality": "medium",
+      "indicator": "a_hs300",
+      "value": 4082.27,
+      "unit": "点",
+      "quality": "high",
       "as_of": "",
-      "note": "沪深300市盈率，用于观察大盘估值水位。"
+      "note": "指数点位，报告未给出量化判断"
     },
     {
-      "asset": "全市场",
-      "indicator": "a_up_count",
-      "value": 1429.0,
-      "unit": "家",
-      "quality": "medium",
+      "asset": "创业板指",
+      "indicator": "a_chinext",
+      "value": 2469.09,
+      "unit": "点",
+      "quality": "high",
       "as_of": "",
-      "note": "当日上涨家数，反映个股赚钱效应。"
+      "note": "指数点位，报告未给出量化判断"
     },
     {
-      "asset": "全市场",
-      "indicator": "a_down_count",
-      "value": 3826.0,
-      "unit": "家",
-      "quality": "medium",
-      "as_of": "",
-      "note": "当日下跌家数，反映个股调整面。"
-    },
-    {
-      "asset": "全市场",
+      "asset": "两市成交额",
       "indicator": "a_market_amount",
       "value": 1899564690616.6875,
       "unit": "元",
       "quality": "high",
       "as_of": "",
-      "note": "两市成交额，反映资金参与活跃度。"
+      "note": "成交额指标，报告未给出量能依据"
+    },
+    {
+      "asset": "上涨家数",
+      "indicator": "a_up_count",
+      "value": 1429.0,
+      "unit": "家",
+      "quality": "medium",
+      "as_of": "",
+      "note": "市场宽度指标，报告未给出量化依据"
+    },
+    {
+      "asset": "下跌家数",
+      "indicator": "a_down_count",
+      "value": 3826.0,
+      "unit": "家",
+      "quality": "medium",
+      "as_of": "",
+      "note": "市场宽度指标，报告未给出量化依据"
     }
   ],
   "key_points": [
-    "本期视频全程未给出点位、涨跌幅或量能等行情判断，操作层面不构成方向性依据。",
-    "报告的唯一量化表述是社会人群“大部分都是1.5的”，与市场无关。",
-    "报告将“只有讲股票才可以的”列为中性暗示，仅为内容定位铺垫，未指向具体标的或方向。",
-    "既然报告没有明确判断，操作上宜以观望为主，等待后续出现明确观点再决定动作。",
-    "片尾为荐书引流与免责声明，同样无看多或看空信号。"
+    "报告未给出点位、涨跌幅、量能等量化依据，未形成明确方向确认。",
+    "视频有“曙光已经出现”的偏多定性，但同日又称“还不敢放炮”，信心有限。",
+    "政策层面仅关注加大分红，未给比例或金额。",
+    "市场宽度与成交额指标仅作参考，报告未据此给出操作动作。",
+    "综合看，操作提示宜观望，等待量化确认。"
   ],
   "citations": [
     {
-      "text": "大部分人都避开这个领域",
-      "video": "BV1TB1aziEZ5",
-      "time": "16:06"
+      "text": "咱是没涨之前说曙光已经出现",
+      "video": "BV1N81vzzEi1",
+      "time": "03:03"
+    },
+    {
+      "text": "国常会里面还有一个重要的信息是加大分红",
+      "video": "BV1N81vzzEi1",
+      "time": "03:03"
+    },
+    {
+      "text": "越涨越多就会越多人看好",
+      "video": "BV1N81vzzEi1",
+      "time": "03:03"
     }
   ],
   "coverage": {
-    "videos": 1,
+    "videos": 3,
     "weibo": 0,
-    "usable_indicators": 47
+    "usable_indicators": 46
   },
   "status": "ok",
   "disclaimer": "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
