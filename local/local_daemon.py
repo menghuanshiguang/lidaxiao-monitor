@@ -758,10 +758,10 @@ def _advice_direction(text):
     return ""
 
 
-def _model_prediction_block(date, advice_text=""):
-    """模型预测节的正文: jev 给的方向/幅度 + 模型信号自己的结论与关键点位。
+def _prediction_payload(date, advice_text=""):
+    """模型预测的正文 + 结构化数据。两边同源, 保证 md 与 latest.json 说的是同一件事。
 
-    与操作建议方向相反时写明冲突, 但**不改写**建议 —— 两边口径不同, 各有出处。
+    返回 (block_text, data)。data 会写进 docs/signal/latest.json 的 prediction 键。
     """
     import json as _json
 
@@ -780,6 +780,7 @@ def _model_prediction_block(date, advice_text=""):
     lines = [PREDICT_HEADING, ""]
     got = False
     pred_dir = ""
+    labels = {}
     for key, label in (("prediction", "方向"), ("magnitude", "幅度")):
         v = ans.get(key) or {}
         choice = v.get("choice")
@@ -791,6 +792,9 @@ def _model_prediction_block(date, advice_text=""):
             s += f"（置信度 {conf:.2f}）"
         lines.append(s)
         got = True
+        labels[key] = {"choice": choice,
+                       "label": PREDICTION_LABELS.get(choice, choice),
+                       "confidence": conf if isinstance(conf, (int, float)) else None}
         if key == "prediction":
             pred_dir = {"up": "多", "down": "空", "flat": "中"}.get(choice, "")
     if not got:
@@ -814,22 +818,73 @@ def _model_prediction_block(date, advice_text=""):
 
     adv = _advice_direction(advice_text)
     _ADV_LABEL = {"多": "看多", "空": "看空", "中": "中性"}
+    relation = {}
     if adv and pred_dir:
         pred_label = {"多": "上涨", "空": "下跌", "中": "横盘"}[pred_dir]
         if adv == pred_dir:
-            lines.append(f"- 与上方操作建议: 方向一致（建议 {_ADV_LABEL[adv]} / 预测 {pred_label}）")
+            rel, rel_label = "consistent", "方向一致"
         elif "中" in (adv, pred_dir):
+            rel, rel_label = "neutral", "不构成冲突"
+        else:
+            rel, rel_label = "opposite", "方向相反"
+        if rel == "consistent":
+            lines.append(f"- 与上方操作建议: 方向一致（建议 {_ADV_LABEL[adv]} / 预测 {pred_label}）")
+        elif rel == "neutral":
             lines.append(f"- 与上方操作建议: 不构成冲突（建议 {_ADV_LABEL[adv]} / 预测 {pred_label}，"
                          f"一方为中性）")
         else:
             lines.append(f"- ⚠️ 与上方操作建议: **方向相反**（建议 {_ADV_LABEL[adv]} / "
                          f"预测 {pred_label}）—— 两边口径不同, 并列展示, 不互相改写")
+        relation = {"type": rel, "label": rel_label,
+                    "advice": _ADV_LABEL[adv], "prediction": pred_label}
 
     lines.append("- 口径: 操作建议=对本人当日原话的归纳; 模型预测=模型独立判断下一交易日上证方向, "
                  "两者可以不一致")
     lines.append("")
-    lines.append("以上为模型对下一交易日的判断, 与操作建议并列展示, 不构成投资建议")
-    return "\n".join(lines)
+    DISCLAIMER = "以上为模型对下一交易日的判断, 与操作建议并列展示, 不构成投资建议"
+    lines.append(DISCLAIMER)
+
+    status = pred.get("status") or ("ok" if got else "unavailable")
+    data = {
+        "date": date,
+        "generated_at": datetime.datetime.now(CN_TZ).strftime("%Y-%m-%d %H:%M"),
+        "source": "jev",
+        "status": status,
+        "error": pred.get("error") or "",
+        "direction": labels.get("prediction"),
+        "magnitude": labels.get("magnitude"),
+        "model_signal_summary": concl,
+        "points": points[:3],
+        "advice_direction": _ADV_LABEL.get(adv, ""),
+        "relation": relation,
+        "disclaimer": DISCLAIMER,
+    }
+    return "\n".join(lines), data
+
+
+def _model_prediction_block(date, advice_text=""):
+    """只要正文的旧接口(用例与日志在用)。"""
+    return _prediction_payload(date, advice_text)[0]
+
+
+def _sync_prediction_json(sd, data):
+    """把同一份预测写进 latest.json, 让 JSON 与 md 同步。幂等覆盖, 没有 json 就不造。"""
+    from lidaxiao.textutil import read_text, write_text
+
+    p = os.path.join(sd, "latest.json")
+    raw = read_text(p, "")
+    if not raw.strip():
+        return False
+    try:
+        j = json.loads(raw)
+    except Exception as e:
+        log(f"⚠️ 模型预测: latest.json 解析失败 ({type(e).__name__}), 不改它")
+        return False
+    if not isinstance(j, dict):
+        return False
+    j["prediction"] = data
+    write_text(p, json.dumps(j, ensure_ascii=False, indent=2) + "\n")
+    return True
 
 
 def _append_model_prediction(daily, tag="cloud"):
@@ -844,7 +899,7 @@ def _append_model_prediction(daily, tag="cloud"):
         date = dates[-1]
         sd = os.path.join(WORKDIR, "docs", "signal")
         advice = read_text(os.path.join(sd, f"{date}.md"), "")
-        block = _model_prediction_block(date, advice)
+        block, data = _prediction_payload(date, advice)
         touched = []
         for name in (f"{date}.md", "latest.md"):
             p = os.path.join(sd, name)
@@ -859,6 +914,9 @@ def _append_model_prediction(daily, tag="cloud"):
         for ln in block.splitlines():
             if ln.startswith("- 方向:") or ln.startswith("- 幅度:") or ln.startswith("- 状态:"):
                 log(f"🎯 模型预测{ln[1:]}")
+        if _sync_prediction_json(sd, data):
+            touched.append("latest.json")
+            log("🎯 模型预测已同步 latest.json")
         subprocess.run(["git", "add", "docs/signal"], cwd=WORKDIR, check=True,
                        capture_output=True, timeout=30)
         _ensure_git_user()

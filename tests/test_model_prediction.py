@@ -54,6 +54,14 @@ def env(advice="- 结论: **看多** / 持有（强度 1，长线）", pred="dow
             "magnitude": {"choice": "small", "confidence": 0.50}}}
             if status == "ok" else None)}}
     write(os.path.join(sd, f"{DATE}.jev.json"), json.dumps(arch, ensure_ascii=False))
+    # 建议快照的 JSON 版本(signal.write_signal 的真实形状), 预测要同步进这里
+    write(os.path.join(sd, "latest.json"), json.dumps({
+        "date": DATE, "as_of": "2026-12-01 15:00", "stance": "看多",
+        "action": "持有", "strength": 1, "horizon": "长线", "assets": [],
+        "levels": [], "key_points": [], "citations": [], "change": "",
+        "coverage": {}, "status": "ok",
+        "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议",
+    }, ensure_ascii=False, indent=2) + "\n")
     LD.WORKDIR = d
     return d
 
@@ -132,6 +140,41 @@ env()
 _n_before = len(PUSHED)
 LD._append_model_prediction([], tag="test")
 chk("没有日报时不写不推", len(PUSHED) == _n_before, PUSHED)
+
+# ⑨ latest.json 同步: 同一份预测要进 JSON, 且不动建议本身的字段
+env(pred="up", advice="- 结论: **看空** / 回避（强度 3）")
+LD._append_model_prediction([f"{DATE}.md"], tag="test")
+_jp = os.path.join(LD.WORKDIR, "docs", "signal", "latest.json")
+_j = json.load(open(_jp, encoding="utf-8"))
+_pd = _j.get("prediction") or {}
+chk("latest.json 里出现 prediction", isinstance(_pd, dict) and bool(_pd), list(_j))
+chk("prediction 方向与档案一致", (_pd.get("direction") or {}).get("choice") == "up", _pd)
+chk("prediction 带幅度", (_pd.get("magnitude") or {}).get("choice") == "small", _pd)
+chk("prediction 关系标注为方向相反", (_pd.get("relation") or {}).get("type") == "opposite",
+    _pd.get("relation"))
+chk("prediction 记来源与日期", _pd.get("source") == "jev" and _pd.get("date") == DATE, _pd)
+chk("prediction 带口径声明", "不构成投资建议" in (_pd.get("disclaimer") or ""), _pd)
+chk("建议本身字段没被破坏",
+    _j.get("date") == DATE and _j.get("stance") == "看多" and _j.get("action") == "持有", _j)
+_md = open(os.path.join(LD.WORKDIR, "docs", "signal", "latest.md"), encoding="utf-8").read()
+chk("md 与 json 方向一致", "上涨" in _md and _pd["direction"]["label"] == "上涨", _md[-300:])
+
+# ⑩ 幂等 + 缺文件: 再跑一次 prediction 不重复; latest.json 不存在也不许炸
+LD._append_model_prediction([f"{DATE}.md"], tag="test")
+_j2 = json.load(open(_jp, encoding="utf-8"))
+chk("再跑一次 prediction 仍是一份",
+    isinstance(_j2.get("prediction"), dict)
+    and (_j2["prediction"].get("direction") or {}).get("choice") == "up", _j2.get("prediction"))
+chk("再跑一次建议字段仍在", _j2.get("stance") == "看多", _j2)
+env(pred="down")
+LD._sync_prediction_json(os.path.join(LD.WORKDIR, "docs", "signal"), {})
+os.remove(os.path.join(LD.WORKDIR, "docs", "signal", "latest.json"))
+_n = len(PUSHED)
+LD._append_model_prediction([f"{DATE}.md"], tag="test")
+chk("latest.json 缺失时照常写 md 且不崩", len(PUSHED) == _n + 1
+    and os.path.exists(os.path.join(LD.WORKDIR, "docs", "signal", "latest.md")), PUSHED)
+chk("latest.json 缺失时不会凭空造一个",
+    not os.path.exists(os.path.join(LD.WORKDIR, "docs", "signal", "latest.json")))
 
 LD.WORKDIR = ORIG_WORKDIR
 print(f"\n{OK} passed, {FAIL} failed")
