@@ -1,0 +1,175 @@
+"""jev 质检 (docs/signal/<date>.jev.json): 给两份信号打分, 只标注不改写。
+
+规格 (督查 2026-12-01 定), 四条规矩:
+1. 原样归档 `docs/signal/<date>.jev.json`: request 与 response 整段不改, 含
+   id/model/answers/usage/provider。归档里带 `schema="q_v1"` 版本号。
+2. **只标注, 不改写**: 本模块一个字节也不写 `<date>.md` / `<date>.model.md`。
+3. jev 挂了记 `status="unavailable"` + 原因, 绝不中断日报与信号主流程。
+4. 阈值从 config 取: overreach >= 0.5 → 可能超出原话; risk < 0.5 → 缺风险提示;
+   quality < 1.0 → 质量待查。
+
+实测出来、规格里没写的三件事 (2026-12-01 用真 key 打出来的, 不是推断):
+- 每种题型都必须带 `instructions`, 少了上游回 400 "TypeSafe rejected the request";
+  `score` 的 criteria 还必须是**带 label/value 的对象数组**, 写成 {"poor":0} 会报
+  "score criteria must contain at least one level"。
+- 返回值不在我们给的字段名上: noul 是 `{"type":"noul","noul":0.8}`, choice 是
+  `{"choice":"bull","probabilities":{...}}`, score 是 `{"score":0.1,"legend":{...},
+  "probabilities":{"0":0.91,...}}` —— 其中 `score = Σ(档位序号×该档概率)`,
+  0.91×0+0.08×1+0.01×2=0.10。所以 quality 的阈值 1.0 是在**档位序号**上的,
+  跟 criteria 里的 value 无关。
+- `overreach` 必须把报告一起喂进去才判得准。只喂待评估文本时, 一句忠实摘要也能
+  拿到 0.83; 改成 `state` = 【报告原话】+【待评估】之后, 忠实摘要 0.15、编造内容 0.97。
+  这是本模块与原始规格唯一的实质偏离, 成立的理由是"超出原话"这件事没有原话就无从判断。
+"""
+import hashlib
+import json
+import os
+
+from lidaxiao.common import WORKDIR
+
+ENDPOINT = "https://www.string.ink/v1/systemone"
+MODEL = "jev-latest"
+SCHEMA = "q_v1"
+
+#: 四道题; instructions 一律陈述句 —— noul 返回的是"这句话成立的概率", 疑问句会反向。
+QUESTIONS = {
+    "direction": {"type": "choice",
+                  "instructions": "这段文字的结论偏看多还是偏看空",
+                  "criteria": {"bull": "结论偏看多", "bear": "结论偏看空",
+                               "neutral": "中性或观望"}},
+    "overreach": {"type": "noul",
+                  "instructions": "待评估内容包含【报告原话】之外的观点、数据或判断"},
+    "risk": {"type": "noul",
+             "instructions": "这段文字包含风险提示"},
+    "quality": {"type": "score",
+                "instructions": "这段文字作为操作建议的质量",
+                "criteria": [{"label": "poor", "value": 0},
+                             {"label": "fair", "value": 1},
+                             {"label": "good", "value": 2}]},
+}
+
+#: 默认阈值, config 里的 jev 段可覆盖
+DEFAULT_THRESHOLDS = {"overreach_high": 0.5, "risk_low": 0.5, "quality_low": 1.0}
+
+#: 报告原话进 state 的长度上限: 全文太长只会稀释判断, 6k 够装下当天全部分节正文
+REPORT_LIMIT = 6000
+
+
+def signal_dir():
+    return os.path.join(WORKDIR, "docs", "signal")
+
+
+def archive_path(date):
+    return os.path.join(signal_dir(), f"{date}.jev.json")
+
+
+def load_key(cfg=None):
+    """key 只从环境变量或仓库外的凭据文件取; 绝不打印、绝不写进归档。"""
+    v = (os.environ.get("JEV_TOKEN") or "").strip()
+    if v:
+        return v
+    for cand in (((cfg or {}).get("jev") or {}).get("token_file"),
+                 os.path.join(os.path.dirname(WORKDIR), ".creds", "jev_token"),
+                 os.path.join(WORKDIR, ".creds", "jev_token")):
+        if cand and os.path.exists(cand):
+            try:
+                with open(cand, "r", encoding="utf-8") as fh:
+                    v = fh.read().strip()
+                if v:
+                    return v
+            except OSError:
+                continue
+    return ""
+
+
+def build_state(report_text, signal_text):
+    """【报告原话】+【待评估】。少了前半段, overreach 判的不是我们想问的事。"""
+    report = (report_text or "").strip()[:REPORT_LIMIT]
+    return f"【报告原话】\n{report}\n\n【待评估】\n{(signal_text or '').strip()}"
+
+
+def build_request(report_text, signal_text):
+    return {"model": MODEL,
+            "state": build_state(report_text, signal_text),
+            "questions": QUESTIONS}
+
+
+def _post(body, key, timeout=60):
+    """发一次请求, 返回 (原始响应文本, 解析后的 dict); 失败抛异常给上层接。"""
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(
+        ENDPOINT, data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read().decode("utf-8")
+    return raw, json.loads(raw)
+
+
+def _thresholds(cfg=None):
+    t = dict(DEFAULT_THRESHOLDS)
+    t.update(((cfg or {}).get("jev") or {}).get("thresholds") or {})
+    return t
+
+
+def annotate(response, cfg=None):
+    """按阈值把 answers 翻成人话; 只读不改 response。"""
+    t = _thresholds(cfg)
+    out = []
+    ans = ((response or {}).get("answers") or {})
+    over = (ans.get("overreach") or {}).get("noul")
+    risk = (ans.get("risk") or {}).get("noul")
+    quality = (ans.get("quality") or {}).get("score")
+    if isinstance(over, (int, float)) and over >= t["overreach_high"]:
+        out.append(f"overreach={over:.2f} → 可能超出原话")
+    if isinstance(risk, (int, float)) and risk < t["risk_low"]:
+        out.append(f"risk={risk:.2f} → 缺风险提示")
+    if isinstance(quality, (int, float)) and quality < t["quality_low"]:
+        out.append(f"quality={quality:.2f} → 质量待查")
+    return out
+
+
+def evaluate(report_text, signal_text, cfg=None, key=None, timeout=60):
+    """评估一段信号 -> 归档用的 dict。任何失败都变成 status=unavailable, 绝不抛。"""
+    # None = 没给, 去磁盘/环境变量找; "" = 明确不用 key(离线用例靠这个, 免得误连网络)
+    if key is None:
+        key = load_key(cfg)
+    body = build_request(report_text, signal_text)
+    base = {"schema": SCHEMA, "status": "ok", "request": body,
+            "response": None, "response_sha256": "", "annotations": [], "error": ""}
+    if not key:
+        base.update({"status": "unavailable", "error": "没有 jev key (JEV_TOKEN 或 .creds/jev_token)"})
+        return base
+    if not (signal_text or "").strip():
+        base.update({"status": "unavailable", "error": "没有可评估的信号正文"})
+        return base
+    try:
+        raw, data = _post(body, key, timeout=timeout)
+    except Exception as e:
+        base.update({"status": "unavailable",
+                     "error": f"{type(e).__name__}: {str(e)[:200]}"})
+        return base
+    base["response"] = data
+    base["response_sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    base["annotations"] = annotate(data, cfg)
+    if not isinstance(data.get("answers"), dict):
+        base.update({"status": "unavailable", "error": "响应里没有 answers"})
+    return base
+
+
+def build_archive(date, signal_md, model_md, report_text, cfg=None, key=None,
+                  timeout=60):
+    """两份信号各评估一次, 合成一个归档 dict(不写盘)。"""
+    return {"schema": SCHEMA, "date": date, "targets": {
+        "signal": evaluate(report_text, signal_md, cfg=cfg, key=key, timeout=timeout),
+        "model": evaluate(report_text, model_md, cfg=cfg, key=key, timeout=timeout),
+    }}
+
+
+def write_archive(date, archive):
+    from lidaxiao.textutil import write_text
+    d = signal_dir()
+    os.makedirs(d, exist_ok=True)
+    p = archive_path(date)
+    write_text(p, json.dumps(archive, ensure_ascii=False, indent=2) + "\n")
+    return p

@@ -701,6 +701,8 @@ def publish_reports(args, tag="local") -> bool:
     _publish_signal(args, daily, tag)
     # 模型信号再单独一份: 日报 + 可用市场指标 -> docs/signal/<date>.model.*
     _publish_model_signal(args, daily, tag)
+    # 最后给两份信号各打一次分 (只标注, 不改写)
+    _publish_jev(args, daily, tag)
     return True
 
 
@@ -791,6 +793,53 @@ def _publish_model_signal(args, daily, tag="cloud"):
             log("✅ 模型信号已提交并推送")
     except Exception as e:
         log(f"⚠️ 模型信号生成/发布失败 (已忽略): {type(e).__name__}: {e}")
+
+
+def _publish_jev(args, daily, tag="cloud"):
+    """对当天两份信号各评估一次 -> docs/signal/<date>.jev.json。异常一律吞掉。
+
+    只标注不改写: 本函数不读写字号正文, 只写 .jev.json 一份归档。
+    jev 不可用时照样写归档(status=unavailable + 原因), 因为"这次没评成"本身要留证。
+    """
+    try:
+        from lidaxiao.config import load_config
+        from lidaxiao.report import jev as J
+        from lidaxiao.textutil import read_text
+
+        cfg = load_config(getattr(args, "config", None))
+        if not ((cfg.get("jev") or {}).get("enabled", True)):
+            log("jev: config 里已关闭, 跳过")
+            return
+        dates = sorted({f[:-3] for f in daily or []})
+        if not dates:
+            log("jev: 本 run 没有发布日报, 不评估")
+            return
+        date = dates[-1]
+        report = read_text(os.path.join(WORKDIR, "docs", "reports", f"{date}.md"), "")
+        sig = read_text(os.path.join(WORKDIR, "docs", "signal", f"{date}.md"), "")
+        model = read_text(os.path.join(WORKDIR, "docs", "signal", f"{date}.model.md"), "")
+        if not report.strip() or not (sig.strip() or model.strip()):
+            log("jev: 缺报告或信号正文, 跳过")
+            return
+        arch = J.build_archive(date, sig, model, report, cfg=cfg)
+        path = J.write_archive(date, arch)
+        for name, t in arch["targets"].items():
+            log(f"🧪 jev[{name}]: status={t['status']} 标注={t['annotations'] or '无'} "
+                f"{('错误=' + t['error']) if t['error'] else ''}")
+        subprocess.run(["git", "add", "docs/signal"], cwd=WORKDIR, check=True,
+                       capture_output=True, timeout=30)
+        _ensure_git_user()
+        diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=WORKDIR,
+                              capture_output=True, timeout=30)
+        if diff.returncode == 0:
+            log("jev 归档无变化, 跳过提交")
+            return
+        subprocess.run(["git", "commit", "-m", f"docs: update jev [{tag}] [skip ci]"],
+                       cwd=WORKDIR, check=True, capture_output=True, timeout=30)
+        if _push():
+            log(f"✅ jev 归档已提交并推送 -> {path}")
+    except Exception as e:
+        log(f"⚠️ jev 评估/归档失败 (已忽略): {type(e).__name__}: {e}")
 
 
 def sync_state_from_remote():
