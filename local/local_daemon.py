@@ -743,8 +743,26 @@ def _strip_section(text, heading):
     return "\n".join(out)
 
 
-def _model_prediction_block(date):
-    """模型预测节的正文: jev 给的方向/幅度 + 模型信号自己的结论与关键点位。"""
+def _advice_direction(text):
+    """把建议的「结论: **看多** / 持有」归成 多/空/中。认不出返回空串。"""
+    for ln in (text or "").splitlines():
+        if not ln.startswith("- 结论:"):
+            continue
+        body = ln.split(":", 1)[1]
+        if any(k in body for k in ("看空", "回避", "减仓", "清仓", "卖出", "偏空")):
+            return "空"
+        if any(k in body for k in ("看多", "持有", "加仓", "买入", "偏多")):
+            return "多"
+        if any(k in body for k in ("中性", "观望")):
+            return "中"
+    return ""
+
+
+def _model_prediction_block(date, advice_text=""):
+    """模型预测节的正文: jev 给的方向/幅度 + 模型信号自己的结论与关键点位。
+
+    与操作建议方向相反时写明冲突, 但**不改写**建议 —— 两边口径不同, 各有出处。
+    """
     import json as _json
 
     from lidaxiao.report.jev import PREDICTION_LABELS
@@ -761,6 +779,7 @@ def _model_prediction_block(date):
 
     lines = [PREDICT_HEADING, ""]
     got = False
+    pred_dir = ""
     for key, label in (("prediction", "方向"), ("magnitude", "幅度")):
         v = ans.get(key) or {}
         choice = v.get("choice")
@@ -772,6 +791,8 @@ def _model_prediction_block(date):
             s += f"（置信度 {conf:.2f}）"
         lines.append(s)
         got = True
+        if key == "prediction":
+            pred_dir = {"up": "多", "down": "空", "flat": "中"}.get(choice, "")
     if not got:
         lines.append(f"- 状态: {pred.get('status') or 'unavailable'}"
                      f" —— {pred.get('error') or '本次没有拿到预测'}")
@@ -790,6 +811,22 @@ def _model_prediction_block(date):
         lines.append(f"- 模型信号结论: {concl}")
     if points:
         lines.append("- 关键点位: " + " ｜ ".join(points[:3]))
+
+    adv = _advice_direction(advice_text)
+    _ADV_LABEL = {"多": "看多", "空": "看空", "中": "中性"}
+    if adv and pred_dir:
+        pred_label = {"多": "上涨", "空": "下跌", "中": "横盘"}[pred_dir]
+        if adv == pred_dir:
+            lines.append(f"- 与上方操作建议: 方向一致（建议 {_ADV_LABEL[adv]} / 预测 {pred_label}）")
+        elif "中" in (adv, pred_dir):
+            lines.append(f"- 与上方操作建议: 不构成冲突（建议 {_ADV_LABEL[adv]} / 预测 {pred_label}，"
+                         f"一方为中性）")
+        else:
+            lines.append(f"- ⚠️ 与上方操作建议: **方向相反**（建议 {_ADV_LABEL[adv]} / "
+                         f"预测 {pred_label}）—— 两边口径不同, 并列展示, 不互相改写")
+
+    lines.append("- 口径: 操作建议=对本人当日原话的归纳; 模型预测=模型独立判断下一交易日上证方向, "
+                 "两者可以不一致")
     lines.append("")
     lines.append("以上为模型对下一交易日的判断, 与操作建议并列展示, 不构成投资建议")
     return "\n".join(lines)
@@ -805,8 +842,9 @@ def _append_model_prediction(daily, tag="cloud"):
             log("模型预测: 本 run 没有发布日报, 跳过")
             return
         date = dates[-1]
-        block = _model_prediction_block(date)
         sd = os.path.join(WORKDIR, "docs", "signal")
+        advice = read_text(os.path.join(sd, f"{date}.md"), "")
+        block = _model_prediction_block(date, advice)
         touched = []
         for name in (f"{date}.md", "latest.md"):
             p = os.path.join(sd, name)
