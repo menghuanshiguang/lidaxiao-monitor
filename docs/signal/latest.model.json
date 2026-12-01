@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-01",
+  "as_of": "2026-12-01 15:00",
+  "stance": "中性",
+  "action": "观望",
+  "strength": 0,
+  "horizon": "短线",
+  "market": [
+    {
+      "key": "a_chinext",
+      "name": "创业板指",
+      "value": 2469.09,
+      "unit": "点",
+      "change_pct": -2.88,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_down_count",
+      "name": "下跌家数",
+      "value": 3826.0,
+      "unit": "家",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_flat_count",
+      "name": "平盘家数",
+      "value": 127.0,
+      "unit": "家",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_hs300",
+      "name": "沪深300",
+      "value": 4082.27,
+      "unit": "点",
+      "change_pct": -0.78,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_kc50",
+      "name": "科创50",
+      "value": 1371.68,
+      "unit": "点",
+      "change_pct": -3.54,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_market_amount",
+      "name": "两市成交额",
+      "value": 1899564690616.6875,
+      "unit": "元",
+      "change_pct": null,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_market_volume",
+      "name": "两市成交量",
+      "value": 1205535596.0,
+      "unit": "手",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_shanghai",
+      "name": "上证指数",
+      "value": 3653.22,
+      "unit": "点",
+      "change_pct": -0.58,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_shenzhen",
+      "name": "深证成指",
+      "value": 11001.46,
+      "unit": "点",
+      "change_pct": -1.37,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_up_count",
+      "name": "上涨家数",
+      "value": 1429.0,
+      "unit": "家",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "brent",
+      "name": "布伦特原油",
+      "value": 91.94,
+      "unit": "美元/桶",
+      "change_pct": 1.67,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "cn10y",
+      "name": "中国10年期国债收益率",
+      "value": 1.584,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "2026-11-30",
+      "age_days": 1.0
+    },
+    {
+      "key": "cn2y",
+      "name": "中国2年期国债收益率",
+      "value": 1.2021,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "2026-11-30",
+      "age_days": 1.0
+    },
+    {
+      "key": "cn_yield_spread",
+      "name": "中国10Y-2Y期限利差",
+      "value": 0.38190000000000013,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "2026-11-30",
+      "age_days": 1.0
+    },
+    {
+      "key": "cnh",
+      "name": "离岸人民币USD/CNH",
+      "value": 6.655,
+      "unit": "",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "copper",
+      "name": "铜价",
+      "value": 12300.79,
+      "unit": "美元",
+      "change_pct": 1.72,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "dollar_index",
+      "name": "美元指数",
+      "value": 104.19825,
+      "unit": "点",
+      "change_pct": 0.5054499855310146,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "gold",
+      "name": "黄金",
+      "value": 3669.573,
+      "unit": "美元/盎司",
+      "change_pct": 0.09,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pb",
+      "name": "沪深300市净率",
+      "value": 1.35,
+      "unit": "",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pb_percentile_10y",
+      "name": "沪深300 PB 10年分位",
+      "value": 18.846153846153847,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pe",
+      "name": "沪深300市盈率",
+      "value": 12.91,
+      "unit": "",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pe_percentile_10y",
+      "name": "沪深300 PE 10年分位",
+      "value": 57.30769230769231,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hsi",
+      "name": "恒生指数",
+      "value": 22788.92,
+      "unit": "点",
+      "change_pct": -0.5,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hstech",
+      "name": "恒生科技",
+      "value": 3583.7,
+      "unit": "点",
+      "change_pct": -2.4,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    }
+  ],
+  "points": [],
+  "key_points": [],
+  "citations": [],
+  "coverage": {
+    "videos": 1,
+    "weibo": 0,
+    "usable_indicators": 47
+  },
+  "status": "degraded",
+  "disclaimer": "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
+}
