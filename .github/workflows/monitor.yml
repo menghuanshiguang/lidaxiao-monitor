@@ -217,6 +217,8 @@ jobs:
           DSV_TOKEN: ${{ secrets.DSV_TOKEN }}
           # 微博访客身份 (只读时间线用). 没有该 secret 时取数降级, 不影响视频链路
           WEIBO_SUB: ${{ secrets.WEIBO_SUB }}
+          # jev 质检 key. 缺了只跳过 jev, 不影响日报/操作建议/模型信号
+          JEV_TOKEN: ${{ secrets.JEV_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           PYTHONIOENCODING: utf-8
           LIDAXIAO_OCR_ENGINE: ${{ github.event.inputs.ocr_engine }}
