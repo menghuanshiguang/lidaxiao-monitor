@@ -52,6 +52,13 @@ jobs:
         run: pip install --disable-pip-version-check -r requirements.txt
         shell: pwsh
 
+      # 市场数据 SDK (Rdata): 模型信号要用 usable=True 的指标。
+      # 装不上/装坏了只让它降级为「没有市场数据、不生成模型信号」, 绝不阻塞视频与日报链路。
+      - name: 安装市场数据 SDK (可选, 失败只降级)
+        continue-on-error: true
+        shell: pwsh
+        run: pip install --disable-pip-version-check "git+https://github.com/menghuanshiguang/Rdata.git@master"
+
       - name: Cache Xiaomi-OCR engine
         uses: actions/cache@v4
         with:

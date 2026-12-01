@@ -699,6 +699,8 @@ def publish_reports(args, tag="local") -> bool:
     log("✅ 报告已提交并推送")
     # 建议单独提交；它自己的失败不改变已发布日报的结果。
     _publish_signal(args, daily, tag)
+    # 模型信号再单独一份: 日报 + 可用市场指标 -> docs/signal/<date>.model.*
+    _publish_model_signal(args, daily, tag)
     return True
 
 
@@ -738,6 +740,57 @@ def _publish_signal(args, daily, tag="cloud"):
             log("✅ 建议已提交并推送")
     except Exception as e:
         log(f"⚠️ 建议生成/发布失败 (已忽略): {type(e).__name__}: {e}")
+
+
+def _publish_model_signal(args, daily, tag="cloud"):
+    """生成/发布当日模型信号 (docs/signal/<date>.model.*)。异常一律吞掉。
+
+    与 _publish_signal 并列、互不影响: 它挂了不改变日报与操作建议的结果。
+    市场指标只取 usable=True 的; 一个可用的都没有就不生成 —— 没有依据的"模型信号"
+    等于自己编市场判断。
+    """
+    try:
+        from lidaxiao.config import load_config, load_llm_key
+        from lidaxiao.report import model_signal as mg
+        from lidaxiao.textutil import read_text
+
+        dates = sorted({f[:-3] for f in daily or []})
+        if not dates:
+            log("模型信号: 本 run 没有发布日报, 不生成")
+            return
+        date = dates[-1]
+        text = read_text(os.path.join(WORKDIR, "docs", "reports", f"{date}.md"), "")
+        if not text.strip():
+            log(f"⚠️ 模型信号: 找不到已发布的 {date} 日报, 跳过生成")
+            return
+        market = mg.load_market()
+        if not market:
+            log("模型信号: 没有可用的市场指标, 跳过生成")
+            return
+        sig, dropped = mg.generate(
+            date, text, market, cfg=load_config(getattr(args, "config", None)),
+            api_key=load_llm_key())
+        if sig is None:
+            log("模型信号: 没有可生成的内容, 跳过")
+            return
+        out = mg.write_model_signal(sig)
+        log(f"🧭 模型信号: {date} {sig['stance']}/{sig['action']} 强度={sig['strength']} "
+            f"状态={sig['status']} 点位={len(sig['points'])} "
+            f"指标={sig['coverage']['usable_indicators']} 丢弃={len(dropped)} -> {out}")
+        subprocess.run(["git", "add", "docs/signal"], cwd=WORKDIR, check=True,
+                       capture_output=True, timeout=30)
+        _ensure_git_user()
+        diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=WORKDIR,
+                              capture_output=True, timeout=30)
+        if diff.returncode == 0:
+            log("模型信号无变化, 跳过提交")
+            return
+        subprocess.run(["git", "commit", "-m", f"docs: update model signal [{tag}] [skip ci]"],
+                       cwd=WORKDIR, check=True, capture_output=True, timeout=30)
+        if _push():
+            log("✅ 模型信号已提交并推送")
+    except Exception as e:
+        log(f"⚠️ 模型信号生成/发布失败 (已忽略): {type(e).__name__}: {e}")
 
 
 def sync_state_from_remote():

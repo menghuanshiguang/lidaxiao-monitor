@@ -1,0 +1,384 @@
+"""模型信号 (docs/signal/<date>.model.*): 当日日报 + 可用市场指标 -> 模型结论。
+
+与 `signal.py` 并列、互不掺和: 那边的字段一个也不往这里混, 这里也不改那边。
+它回答的是另一个问题 —— 他今天说了什么, **加上今天的市场数据**, 合起来意味着什么。
+
+硬约束 (督查 2026-12-01 定死):
+1. 市场数据只读 `usable=True` 的项。`usable=False` 的 value 只供人看, 一个也不进提示词,
+   更不许进结论 —— 债券那种「八个月前的数」正是这样漏进来的。
+2. 模型给出的**每个数字和点位**都必须对上输入的某个指标, 对不上就丢掉并记一行日志。
+   宁可少一条, 不许让一个没人能核的数留在文件里。
+3. 当天没有日报, 一份文件也不写。没有输入就没有输出, 不留空壳。
+4. 市场指标整张表都不可用时同样不写: 没有依据的"模型信号"就是自己编的市场判断。
+
+输出是独立文件: `<date>.model.md` / `<date>.model.json` / `latest.model.*`, 与现有
+`<date>.md` 并列; `index.md` 不动(那是另一份信号的索引)。
+"""
+import json
+import os
+import re
+
+from lidaxiao.common import WORKDIR
+from lidaxiao.report.signal import (CLOSE_TIME, MIN_QUOTE, _raw_citations,
+                                    report_sections)
+from lidaxiao.textutil import log, norm_text, read_text, write_text
+
+DISCLAIMER = "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
+
+STANCES = ("看多", "看空", "中性", "警示")
+ACTIONS = ("买入", "加仓", "持有", "观望", "减仓", "卖出")
+HORIZONS = ("短线", "中线", "长线")
+STATUSES = ("ok", "degraded")
+
+#: 固定 schema, 顺序即输出顺序; 多出来的键一律不写。
+#: 与 signal.FIELDS 没有重叠以外的任何耦合 —— 两边各自演进, 不共用常量。
+FIELDS = ("date", "as_of", "stance", "action", "strength", "horizon",
+          "market", "points", "key_points", "citations", "coverage", "status",
+          "disclaimer")
+
+#: 市场指标在提示词与 JSON 里的上限: 全表 54 个塞进去只会稀释重点, 而且慢。
+MARKET_LIMIT = 24
+
+NUM_RE = re.compile(r"\d+(?:\.\d+)?")
+
+#: 指数名里本来就带数字(沪深300/上证50/中证500), 那不是在报数, 不能当编造值查。
+#: 只吃紧贴的写法, 中间有空格就不匹配 —— 「上证 3651」是真的报了 3651, 必须查。
+INDEX_NAME_RE = re.compile(r"(?:沪深|上证|中证|科创|创业|北证|标普|纳斯达克|道琼斯)\d{2,4}")
+
+
+def model_dir():
+    return os.path.join(WORKDIR, "docs", "signal")
+
+
+def _path(name):
+    return os.path.join(model_dir(), name)
+
+
+# ---------------------------------------------------------------- 市场输入
+def usable_market(snapshot):
+    """快照 -> {key: 行}; 只留 usable=True 的, 其余一个都不进城(督查规则 1)。"""
+    out = {}
+    indicators = getattr(snapshot, "indicators", None) or {}
+    for key, ind in indicators.items():
+        if not getattr(ind, "usable", False):
+            continue
+        if getattr(ind, "value", None) is None:
+            continue
+        out[key] = {"key": key,
+                    "name": getattr(ind, "name", "") or key,
+                    "value": float(ind.value),
+                    "unit": getattr(ind, "unit", "") or "",
+                    "change_pct": getattr(ind, "change_pct", None),
+                    "quality": getattr(ind, "quality", "") or "",
+                    "as_of": getattr(ind, "as_of", "") or "",
+                    "age_days": getattr(ind, "age_days", None)}
+    return out
+
+
+def load_market():
+    """现抓一份市场快照并只取可用项; 拿不到就返回 {} (上层据此不生成)。
+
+    缓存与输出目录都指到临时目录: 这是 lidaxiao 的仓库, 不许被 Rdata 的中间文件弄脏。
+    """
+    try:
+        from market_sdk import fetch_snapshot
+    except Exception as e:
+        log(f"⚠️ 模型信号: 没有 market_sdk ({type(e).__name__}), 市场数据不可用")
+        return {}
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="market_")
+    try:
+        snap = fetch_snapshot({"cache_dir": tmp, "output_dir": tmp, "timeout": 8},
+                              use_cache=True, enhanced=True)
+    except Exception as e:
+        log(f"⚠️ 模型信号: 抓市场数据失败 {type(e).__name__}: {e}")
+        return {}
+    market = usable_market(snap)
+    log(f"📊 模型信号: 可用市场指标 {len(market)} 个")
+    return market
+
+
+def _scaled(v):
+    """同一个数在不同量纲下的写法: 1.234e12 也可能被写成 1.234(万亿) 或 12344(亿)。"""
+    out = {v}
+    for div in (1e4, 1e8, 1e12):
+        if abs(v) >= div:
+            out.add(v / div)
+    return out
+
+
+def allowed_values(market, report_text=""):
+    """允许出现在结论里的数: 可用指标的取值/涨跌幅 + 报告里本来就有的数。
+
+    报告里本来就有的数也算"输入" —— 他说的「3500点」是原话, 不是模型编的。
+    """
+    vals = set()
+    for row in market.values():
+        vals |= _scaled(row["value"])
+        chg = row.get("change_pct")
+        if chg is not None:
+            vals |= _scaled(abs(chg))
+    for tok in NUM_RE.findall(report_text or ""):
+        try:
+            vals.add(float(tok))
+        except ValueError:
+            pass
+    return vals
+
+
+def _tol(token):
+    """按模型自己写出的位数定价差: 写 3651 就按整数比, 写 3651.2 就按小数比。"""
+    dec = len(token.split(".")[1]) if "." in token else 0
+    return 0.5 * (10 ** -dec) + 1e-9
+
+
+def number_ok(token, allowed):
+    try:
+        x = float(token)
+    except (TypeError, ValueError):
+        return False
+    tol = _tol(token)
+    return any(abs(v - x) <= tol for v in allowed)
+
+
+def bad_numbers(text, allowed):
+    """一段文字里对不上输入的数; 空列表 = 这段文字可以留。"""
+    text = INDEX_NAME_RE.sub("", text or "")
+    return [t for t in NUM_RE.findall(text) if not number_ok(t, allowed)]
+
+
+# ---------------------------------------------------------------- 组装
+def _verify_point(p, market, allowed, dropped):
+    """一个点位: 必须指向一个真实存在且可用的指标, 数值得对得上它。"""
+    if not isinstance(p, dict):
+        dropped.append(("point", "不是对象"))
+        return None
+    key = str(p.get("indicator") or "")
+    row = market.get(key)
+    if row is None:
+        dropped.append((str(p.get("asset") or key or "point"), "指标不存在或不可用"))
+        return None
+    raw = p.get("value")
+    token = str(raw).rstrip("0").rstrip(".") if isinstance(raw, float) else str(raw)
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        dropped.append((key, "点位不是数字"))
+        return None
+    if abs(val - row["value"]) > _tol(token):
+        dropped.append((key, f"点位 {val} 与指标值 {row['value']} 不符"))
+        return None
+    note = str(p.get("note") or "").strip()
+    bad = bad_numbers(note, allowed)
+    if bad:
+        dropped.append((key, f"note 里的数对不上输入: {bad}"))
+        return None
+    return {"asset": str(p.get("asset") or row["name"]),
+            "indicator": key,
+            "value": val,
+            "unit": row["unit"],
+            "note": note}
+
+
+def build_model_signal(date, report_text, market, payload=None, dropped=None):
+    """-> 固定 schema 的模型信号 dict; 无报告或无可用指标 -> None(不写任何文件)。"""
+    dropped = dropped if dropped is not None else []
+    sections = report_sections(report_text)
+    if not sections or not market:
+        return None
+    allowed = allowed_values(market, report_text)
+    market_rows = sorted(market.values(), key=lambda r: r["key"])[:MARKET_LIMIT]
+    coverage = {"videos": sum(1 for s in sections if s["key"].startswith("BV")),
+                "weibo": sum(1 for s in sections if s["key"].startswith("wb")),
+                "usable_indicators": len(market)}
+    base = {"date": date, "as_of": f"{date} {CLOSE_TIME}",
+            "stance": "中性", "action": "观望", "strength": 0,
+            "horizon": "短线", "market": market_rows, "points": [],
+            "key_points": [], "citations": [], "coverage": coverage,
+            "disclaimer": DISCLAIMER}
+    if payload is None:
+        base.update({"status": "degraded", "citations": _raw_citations(sections)})
+        return {k: base[k] for k in FIELDS}
+
+    stance = payload.get("stance")
+    action = payload.get("action")
+    horizon = payload.get("horizon")
+    base["stance"] = stance if stance in STANCES else "中性"
+    base["action"] = action if action in ACTIONS else "观望"
+    base["horizon"] = horizon if horizon in HORIZONS else "短线"
+    try:
+        base["strength"] = max(0, min(5, int(payload.get("strength") or 0)))
+    except (TypeError, ValueError):
+        base["strength"] = 0
+
+    points = []
+    for p in payload.get("points") or []:
+        v = _verify_point(p, market, allowed, dropped)
+        if v is not None:
+            points.append(v)
+
+    key_points = []
+    for kp in payload.get("key_points") or []:
+        text = str(kp or "").strip()
+        if not text:
+            continue
+        bad = bad_numbers(text, allowed)
+        if bad:
+            dropped.append(("key_point", f"里的数对不上输入: {bad}"))
+            continue
+        key_points.append(text)
+
+    cites = []
+    from lidaxiao.report.signal import quote_ok
+    for c in payload.get("citations") or []:
+        if not isinstance(c, dict):
+            continue
+        if not quote_ok(sections, c.get("video"), c.get("text")):
+            dropped.append((str(c.get("video") or "?"), "引用在报告里定位不到或太短"))
+            continue
+        cites.append({"text": norm_text_free(c.get("text")), "video": c.get("video"),
+                      "time": c.get("time") or ""})
+
+    base.update({"points": points, "key_points": key_points, "citations": cites,
+                 "status": "ok"})
+    return {k: base[k] for k in FIELDS}
+
+
+def norm_text_free(q):
+    """引用原样保留(只收尾空白): 归一化只用于比对, 不用于显示。"""
+    return str(q or "").strip()
+
+
+# ---------------------------------------------------------------- 渲染
+def render_md(sig):
+    st = {"ok": "正常", "degraded": "降级(模型不可用, 仅原话)"}[sig["status"]]
+    out = [f"# 🧭 模型信号 {sig['date']}", "",
+           f"- 结论: **{sig['stance']}** / {sig['action']}"
+           f"（强度 {sig['strength']}，{sig['horizon']}）",
+           f"- 数据截止: {sig['as_of']}",
+           f"- 覆盖: 视频 {sig['coverage']['videos']} 条 / 微博 "
+           f"{sig['coverage']['weibo']} 条 / 可用指标 "
+           f"{sig['coverage']['usable_indicators']} 个",
+           f"- 状态: {st}", ""]
+    if sig["market"]:
+        out += ["## 输入的市场指标（只列 usable=True）", ""]
+        for r in sig["market"]:
+            age = "" if r["age_days"] is None else f" 距 {int(r['age_days'])} 天"
+            asof = f" as_of={r['as_of']}" if r["as_of"] else ""
+            out.append(f"- {r['name']}（{r['key']}）{r['value']} {r['unit']}"
+                       f" ｜ {r['quality']}{asof}{age}")
+        out.append("")
+    if sig["points"]:
+        out += ["## 点位", ""]
+        for p in sig["points"]:
+            note = f" —— {p['note']}" if p["note"] else ""
+            out.append(f"- {p['asset']} {p['value']} {p['unit']}"
+                       f"（{p['indicator']}）{note}")
+        out.append("")
+    if sig["key_points"]:
+        out += ["## 结论", ""] + [f"{i}. {k}" for i, k in enumerate(sig["key_points"], 1)] + [""]
+    if sig["citations"]:
+        out += ["## 原话引用", ""]
+        for c in sig["citations"]:
+            out.append(f"- ({c['video']}) [{c['time'] or '--:--'}]")
+            out.append(f"  > {c['text']}")
+        out.append("")
+    out.append(sig["disclaimer"])
+    return "\n".join(out).rstrip() + "\n"
+
+
+def render_json(sig):
+    return json.dumps({k: sig[k] for k in FIELDS}, ensure_ascii=False, indent=2) + "\n"
+
+
+def write_model_signal(sig):
+    """写 <date>.model.md / <date>.model.json / latest.model.*; 返回目录。"""
+    d = model_dir()
+    os.makedirs(d, exist_ok=True)
+    md = render_md(sig)
+    js = render_json(sig)
+    write_text(_path(f"{sig['date']}.model.md"), md)
+    write_text(_path(f"{sig['date']}.model.json"), js)
+    write_text(_path("latest.model.md"), md)
+    write_text(_path("latest.model.json"), js)
+    return d
+
+
+# ---------------------------------------------------------------- 生成
+SYSTEM = (
+    "你把当天视频的发言与当天可用的市场指标合起来给一个操作提示。铁律: "
+    "① 只能引用给定指标里的数值, 不许出现输入里没有的数字、点位或行情; "
+    "② points 每一条都必须带 indicator, 且 value 必须等于该指标的值; "
+    "③ 不许编造报告里没有的观点, citations 必须是报告某一节里逐字出现的原话; "
+    "④ stance 只能取 看多/看空/中性/警示, action 只能取 买入/加仓/持有/观望/减仓/卖出; "
+    "⑤ 只输出一个 JSON 对象, 不要解释, 不要代码块标记。"
+)
+
+USER_TMPL = """当日报告:
+{report}
+
+可用章节 id: {ids}
+
+可用市场指标（只有这些数允许出现; 其余一概不许写）:
+{table}
+
+输出 JSON, 字段与取值固定:
+{{"stance":"看多|看空|中性|警示","action":"买入|加仓|持有|观望|减仓|卖出",
+"strength":1,"horizon":"短线|中线|长线",
+"points":[{{"asset":"上证","indicator":"a_shanghai","value":3651.21,"note":"不超过一句"}}],
+"key_points":["结论, 不超过 5 条, 数字只能来自上表"],
+"citations":[{{"text":"报告里的原话片段","video":"上列 id 之一","time":"09:35"}}]}}
+"""
+
+
+def _table(market):
+    rows = sorted(market.values(), key=lambda r: r["key"])[:MARKET_LIMIT]
+    return "\n".join(f"- {r['key']} | {r['name']} | {r['value']} {r['unit']}"
+                     f" | quality={r['quality']} | as_of={r['as_of'] or '-'}"
+                     for r in rows)
+
+
+def _parse_json(text):
+    if not text:
+        return None
+    t = re.sub(r"^```[a-zA-Z]*\s*|\s*```$", "", text.strip())
+    i, j = t.find("{"), t.rfind("}")
+    if i < 0 or j <= i:
+        return None
+    try:
+        return json.loads(t[i:j + 1])
+    except Exception:
+        return None
+
+
+def ask_llm(cfg, api_key, report_text, sections, market):
+    from lidaxiao.analyze.llm import call_llm
+    ids = ", ".join(s["key"] for s in sections) or "(无)"
+    user = USER_TMPL.format(report=report_text[:8000], ids=ids, table=_table(market))
+    try:
+        raw = call_llm(cfg, api_key, SYSTEM, user)
+    except Exception as e:
+        log(f"⚠️ 模型信号: LLM 调用异常 {type(e).__name__}: {e}")
+        return None
+    data = _parse_json(raw)
+    if data is None:
+        log("⚠️ 模型信号: LLM 没返回可解析的 JSON, 按 degraded 处理")
+    return data
+
+
+def generate(date, report_text, market, cfg=None, api_key=None, payload=None,
+             use_llm=True):
+    """生成一份模型信号(不写盘) -> (sig 或 None, dropped)。"""
+    dropped = []
+    if not (report_text or "").strip():
+        return None, dropped
+    if not market:
+        log("⚠️ 模型信号: 没有可用的市场指标, 不生成")
+        return None, dropped
+    if payload is None and use_llm and cfg is not None:
+        sections = report_sections(report_text)
+        payload = ask_llm(cfg, api_key, report_text, sections, market)
+    sig = build_model_signal(date, report_text, market, payload=payload, dropped=dropped)
+    for key, why in dropped:
+        log(f"↩️ 模型信号: 丢弃 {key}: {why}")
+    return sig, dropped
