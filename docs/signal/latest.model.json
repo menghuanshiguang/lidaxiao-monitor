@@ -3,15 +3,15 @@
   "as_of": "2026-12-01 15:00",
   "stance": "看多",
   "action": "持有",
-  "strength": 2,
+  "strength": 3,
   "horizon": "长线",
   "market": [
     {
       "key": "a_chinext",
       "name": "创业板指",
-      "value": 2469.09,
+      "value": 2469.0910000000003,
       "unit": "点",
-      "change_pct": -2.88,
+      "change_pct": -2.8750891950300894,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -39,9 +39,9 @@
     {
       "key": "a_hs300",
       "name": "沪深300",
-      "value": 4082.27,
+      "value": 4082.2689499999997,
       "unit": "点",
-      "change_pct": -0.78,
+      "change_pct": -0.7789556107568485,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -49,9 +49,9 @@
     {
       "key": "a_kc50",
       "name": "科创50",
-      "value": 1371.68,
+      "value": 1371.68025,
       "unit": "点",
-      "change_pct": -3.54,
+      "change_pct": -3.538717375113143,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -59,7 +59,7 @@
     {
       "key": "a_market_amount",
       "name": "两市成交额",
-      "value": 1899564690616.6875,
+      "value": 1899564690308.594,
       "unit": "元",
       "change_pct": null,
       "quality": "high",
@@ -79,9 +79,9 @@
     {
       "key": "a_shanghai",
       "name": "上证指数",
-      "value": 3653.22,
+      "value": 3653.2212499999996,
       "unit": "点",
-      "change_pct": -0.58,
+      "change_pct": -0.5788473302515196,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -89,9 +89,9 @@
     {
       "key": "a_shenzhen",
       "name": "深证成指",
-      "value": 11001.46,
+      "value": 11001.4595,
       "unit": "点",
-      "change_pct": -1.37,
+      "change_pct": -1.3652555520410337,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -109,9 +109,9 @@
     {
       "key": "brent",
       "name": "布伦特原油",
-      "value": 94.2945,
+      "value": 94.5265,
       "unit": "美元/桶",
-      "change_pct": 4.27,
+      "change_pct": 4.53,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -149,7 +149,7 @@
     {
       "key": "cnh",
       "name": "离岸人民币USD/CNH",
-      "value": 6.6646,
+      "value": 6.6655,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -159,9 +159,9 @@
     {
       "key": "copper",
       "name": "铜价",
-      "value": 12301.865,
+      "value": 12287.08,
       "unit": "美元",
-      "change_pct": 1.71,
+      "change_pct": 1.59,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -169,9 +169,9 @@
     {
       "key": "dollar_index",
       "name": "美元指数",
-      "value": 104.4257,
+      "value": 104.58670000000001,
       "unit": "点",
-      "change_pct": 0.7118742162631531,
+      "change_pct": 0.89997106202373,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -179,9 +179,9 @@
     {
       "key": "gold",
       "name": "黄金",
-      "value": 3672.09,
+      "value": 3634.12,
       "unit": "美元/盎司",
-      "change_pct": 0.17,
+      "change_pct": -0.86,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -251,56 +251,56 @@
     {
       "asset": "上证",
       "indicator": "a_shanghai",
-      "value": 3653.22,
+      "value": 3653.2212499999996,
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "上证指数点位"
-    },
-    {
-      "asset": "创业板",
-      "indicator": "a_chinext",
-      "value": 2469.09,
-      "unit": "点",
-      "quality": "high",
-      "as_of": "",
-      "note": "创业板指点位"
+      "note": "上证指数当日所处位置。"
     },
     {
       "asset": "沪深300",
       "indicator": "a_hs300",
-      "value": 4082.27,
+      "value": 4082.2689499999997,
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "沪深300点位"
+      "note": "沪深300当日点位。"
     },
     {
-      "asset": "A股",
+      "asset": "创业板指",
+      "indicator": "a_chinext",
+      "value": 2469.0910000000003,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "创业板指当日点位。"
+    },
+    {
+      "asset": "全市场",
       "indicator": "a_up_count",
       "value": 1429.0,
       "unit": "家",
       "quality": "medium",
       "as_of": "",
-      "note": "上涨家数"
+      "note": "当日上涨家数。"
     },
     {
-      "asset": "A股",
+      "asset": "全市场",
       "indicator": "a_down_count",
       "value": 3826.0,
       "unit": "家",
       "quality": "medium",
       "as_of": "",
-      "note": "下跌家数"
+      "note": "当日下跌家数。"
     },
     {
-      "asset": "A股",
-      "indicator": "a_market_amount",
-      "value": 1899564690616.6875,
-      "unit": "元",
-      "quality": "high",
+      "asset": "沪深300",
+      "indicator": "hs300_pb",
+      "value": 1.34,
+      "unit": "",
+      "quality": "medium",
       "as_of": "",
-      "note": "两市成交额"
+      "note": "沪深300市净率。"
     },
     {
       "asset": "沪深300",
@@ -309,46 +309,56 @@
       "unit": "%",
       "quality": "medium",
       "as_of": "",
-      "note": "PB十年分位"
+      "note": "沪深300 PB 十年分位。"
     },
     {
-      "asset": "沪深300",
-      "indicator": "hs300_pe",
-      "value": 12.85,
-      "unit": "",
+      "asset": "中国10年期国债",
+      "indicator": "cn10y",
+      "value": 1.5626,
+      "unit": "%",
       "quality": "medium",
-      "as_of": "",
-      "note": "沪深300市盈率"
+      "as_of": "2026-12-01",
+      "note": "中国10年期国债收益率。"
     }
   ],
   "key_points": [
-    "报告将行情定性为“波澜壮阔的牛市”，并称“全部外资空翻多”，整体偏多。",
-    "报告以“总市值115万亿元”配合“总市值那么低”表达估值偏低。",
-    "报告提示“加杠杆”和“往上追”的风险，操作上不宜追高。",
-    "报告认为价值投资是“一块钱的东西跌到五毛钱”才买，警示脱离价值追高。",
-    "综合看，维持偏多但以持有为主，等待更明确的量价确认。"
+    "报告称“咱是没涨之前说曙光已经出现”，并提“国常会里面还有一个重要的信息是加大分红”，偏多定性但仍“不敢放炮”。",
+    "报告将行情描述为“牛市是一个波澜壮阔的”，并称“全部外资空翻多”。",
+    "报告以“现在115万亿元”配合“总市值那么低”表达估值偏低。",
+    "报告警示“往上追”和“加杠杆”风险，并称本次踏空散户数量与924“是不能比的”。",
+    "报告定义价值投资为“一块钱的东西跌到五毛钱的时候，这个叫价值投资”，反对“不要一块钱的东西一百块钱去买”。"
   ],
   "citations": [
+    {
+      "text": "咱是没涨之前说曙光已经出现",
+      "video": "BV1N81vzzEi1",
+      "time": "17:14"
+    },
+    {
+      "text": "国常会里面还有一个重要的信息是加大分红",
+      "video": "BV1N81vzzEi1",
+      "time": "17:14"
+    },
     {
       "text": "牛市是一个波澜壮阔的",
       "video": "BV1nF1vzFE5H",
       "time": "17:32"
     },
     {
-      "text": "它一块钱的东西跌到五毛钱的时候，这个叫价值投资",
+      "text": "一块钱的东西跌到五毛钱的时候，这个叫价值投资",
       "video": "BV1PD1ezKEVh",
       "time": "17:41"
     },
     {
-      "text": "咱是没涨之前说曙光已经出现",
-      "video": "BV1N81vzzEi1",
-      "time": "17:14"
+      "text": "不要一块钱的东西一百块钱去买",
+      "video": "BV1PD1ezKEVh",
+      "time": "17:41"
     }
   ],
   "coverage": {
     "videos": 5,
     "weibo": 0,
-    "usable_indicators": 42
+    "usable_indicators": 43
   },
   "status": "ok",
   "disclaimer": "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
