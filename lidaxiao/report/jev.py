@@ -51,8 +51,10 @@ QUESTIONS = {
 #: 默认阈值, config 里的 jev 段可覆盖
 DEFAULT_THRESHOLDS = {"overreach_high": 0.5, "risk_low": 0.5, "quality_low": 1.0}
 
-#: 报告原话进 state 的长度上限: 全文太长只会稀释判断, 6k 够装下当天全部分节正文
-REPORT_LIMIT = 6000
+#: 报告原话进 state 的长度上限。实测历史日报最大 23819 字(2026-10-09), 中位数 6374;
+#: 6k 会把大多数日子裁掉后半截(结论/建议都在后面), 所以放到 30k —— 仍远小于 jev 的
+#: 64k 上下文, 留足余量装市场数据与两份信号。
+REPORT_LIMIT = 30000
 
 
 def signal_dir():

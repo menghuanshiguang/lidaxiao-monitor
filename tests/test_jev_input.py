@@ -136,5 +136,14 @@ finally:
         pass
     LD._MARKET_CACHE = None
 
+
+print("\n⑤ 报告不再被 6k 截断 (结论/建议都在后半截)")
+long_rep = "# 日报 2026-12-01\n\n" + ("- 视频《占位》一节正文。\n" * 1800) + "- 结论: 这是全篇最后一行, 必须进 state。"
+st5 = J.build_state(long_rep, SIGNAL, MARKET)
+chk("超长报告的字数(接近历史最大日报)", len(long_rep) > 23819, len(long_rep))
+chk("长报告尾部没被裁掉", "这是全篇最后一行" in st5, len(st5))
+chk("上限至少放得下历史最大日报(23819 字)", J.REPORT_LIMIT >= 30000, J.REPORT_LIMIT)
+chk("报告段长度等于原报告(未超限时)", long_rep.strip()[:J.REPORT_LIMIT] in st5)
+
 print(f"\n{OK} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)
