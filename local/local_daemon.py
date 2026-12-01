@@ -84,8 +84,22 @@ def check_key():
     return None
 
 
+def _mask(msg):
+    """日志脱敏: 复用 lidaxiao.textutil.mask_secrets。
+    `python local/local_daemon.py` 直跑时 sys.path[0] 是 local/, 仓库根不一定在里面,
+    故惰性导入; 导入失败就用同一份正则兜底 —— 脱敏不能把守护进程搞崩。"""
+    try:
+        from lidaxiao.textutil import mask_secrets
+        return mask_secrets(msg)
+    except Exception:
+        s = msg if isinstance(msg, str) else str(msg)
+        s = re.sub(r"(oauth2:)[^@\s'\"`]+(@)", r"\1***\2", s)
+        return re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,})\b",
+                      "***", s)
+
+
 def log(msg):
-    line = f"[{datetime.datetime.now(CN_TZ).strftime('%Y-%m-%d %H:%M:%S')}] {msg}"
+    line = f"[{datetime.datetime.now(CN_TZ).strftime('%Y-%m-%d %H:%M:%S')}] {_mask(msg)}"
     print(line, flush=True)
     try:
         os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)

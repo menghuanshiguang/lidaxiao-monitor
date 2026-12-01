@@ -13,7 +13,7 @@ import urllib.request
 from lidaxiao.common import CN_TZ, WORKDIR
 from lidaxiao.prompts import (ANALYZE_SYSTEM, DYNAMIC_SYSTEM, REPORT_SECTIONS,
                               REPORT_TAIL)
-from lidaxiao.textutil import log, read_text
+from lidaxiao.textutil import log, mask_secrets, read_text
 from lidaxiao.config import (  # noqa: E402
     FREE_GATEWAY_PROVIDER, FREE_PROVIDER, load_llm_key)
 from lidaxiao.llmio import (  # noqa: F401 - 文本通道自用的公共件 (视觉通道直接用 llmio)
@@ -225,6 +225,30 @@ def _repo_slug(repo):
     parts = s.split("/")
     return "/".join(parts[-2:])
 
+def _scrub_clone_credentials(dest, repo):
+    """克隆体别留凭据: `git clone <auth_url>` 会把带 token 的 URL 原样写进
+    <dest>/.git/config (remote.origin.url), 这份配置会跟着目录留在磁盘上,
+    下次任何 `git remote -v` / `git push` 报错都会把它回显出来。
+    克隆成功即改用不含凭据的规范 URL; 清理失败只告警, 不推翻克隆已经成功这件事。
+    返回 .git/config 是否已确认不含 oauth2: 凭据。"""
+    try:
+        subprocess.run(["git", "-C", dest, "remote", "set-url", "origin", repo],
+                       check=True, capture_output=True, timeout=60)
+    except Exception as e:
+        log(f"⚠️ 清理克隆体 remote URL 失败: {e}")
+        return False
+    try:
+        with open(os.path.join(dest, ".git", "config"), "r",
+                  encoding="utf-8", errors="replace") as f:
+            left = "oauth2:" in f.read()
+    except Exception:
+        return True                      # 读不到就不下结论, 也不当失败
+    if left:
+        log("⚠️ 克隆体 .git/config 仍含 oauth2: 凭据 (remote 名可能不是 origin)")
+        return False
+    return True
+
+
 def _clone_dsc(pcfg):
     """克隆 deepseek-chat-cli (私有仓库, 优先 gh 认证, 其次 git + token)"""
     repo = pcfg.get("repo", "https://github.com/menghuanshiguang/deepseek-chat-cli.git")
@@ -251,6 +275,8 @@ def _clone_dsc(pcfg):
             auth_url = repo.replace("https://", f"https://oauth2:{token}@")
             subprocess.run(["git", "clone", "--depth", "1", auth_url, dest],
                            check=True, capture_output=True, timeout=180)
+            # 落盘前把口令从 .git/config 里摘掉 (auth_url 只用于这一次 clone)
+            _scrub_clone_credentials(dest, repo)
         else:
             subprocess.run(["git", "clone", "--depth", "1", repo, dest],
                            check=True, capture_output=True, timeout=180)
@@ -425,7 +451,7 @@ def call_llm(cfg, api_key, system, user, dsc_prompt=None):
                     continue
             return out
         except Exception as e:
-            last_err = f"{provider}: {e}"
+            last_err = f"{provider}: {mask_secrets(e)}"
             log(f"❌ LLM {provider} 失败: {e}")
     raise RuntimeError(last_err or "没有可用的 LLM provider")
 

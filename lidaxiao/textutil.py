@@ -16,8 +16,29 @@ WM_RE = re.compile(
     r"\bB站\b)",
     re.I)
 
+# ---- 凭据脱敏 ----------------------------------------------------------
+# 现场: 克隆私有仓库时 URL 里带口令 https://oauth2:<token>@github.com/... ,
+# 命令失败时 subprocess 把整条命令行塞进 CalledProcessError, 日志里就出现明文 token。
+# 在日志汇聚点 log() 统一过一遍, 比在几十个调用点各自记得掩码可靠:
+# 保留"哪一步失败了", 只丢掉"凭什么身份"。
+_MASK_OAUTH_RE = re.compile(r"(oauth2:)[^@\s'\"`]+(@)")
+_MASK_GH_TOKEN_RE = re.compile(
+    r"\b(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,})\b")
+
+
+def mask_secrets(text):
+    """把文本里的凭据换成 ***:
+    - oauth2:<token>@   -> oauth2:***@   (git 克隆/推送 URL 里的口令)
+    - 裸 GitHub token   -> ***           (ghp_/gho_/ghu_/ghs_/ghr_/github_pat_)
+    非字符串先 str(), 可以直接塞异常对象; 幂等, 重复调用没有副作用。"""
+    s = text if isinstance(text, str) else str(text)
+    s = _MASK_OAUTH_RE.sub(r"\1***\2", s)
+    return _MASK_GH_TOKEN_RE.sub("***", s)
+
+
 def log(msg):
-    print(f"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] {msg}", flush=True)
+    print(f"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] "
+          f"{mask_secrets(msg)}", flush=True)
 
 def read_text(path, default=""):
     try:
