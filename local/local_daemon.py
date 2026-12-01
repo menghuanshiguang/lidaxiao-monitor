@@ -717,7 +717,125 @@ def publish_reports(args, tag="local") -> bool:
     _publish_model_signal(args, daily, tag)
     # 最后给两份信号各打一次分 (只标注, 不改写)
     _publish_jev(args, daily, tag)
+    # 把模型预测并进 docs/signal/<date>.md 与 latest.md (人看的入口就这两个文件)
+    _append_model_prediction(daily, tag)
     return True
+
+
+#: 模型预测节的标题。重跑要能覆盖, 不能叠第二份。
+PREDICT_HEADING = "## 模型预测"
+
+
+def _strip_section(text, heading):
+    """删掉已有的一节(heading 起, 到下一个 `## ` 或文末), 重跑幂等靠它。"""
+    lines = (text or "").splitlines()
+    out, skipping = [], False
+    for ln in lines:
+        if ln.strip() == heading:
+            skipping = True
+            continue
+        if skipping and ln.startswith("## "):
+            skipping = False
+        if not skipping:
+            out.append(ln)
+    while out and not out[-1].strip():
+        out.pop()
+    return "\n".join(out)
+
+
+def _model_prediction_block(date):
+    """模型预测节的正文: jev 给的方向/幅度 + 模型信号自己的结论与关键点位。"""
+    import json as _json
+
+    from lidaxiao.report.jev import PREDICTION_LABELS
+    from lidaxiao.textutil import read_text
+
+    sd = os.path.join(WORKDIR, "docs", "signal")
+    model_md = read_text(os.path.join(sd, f"{date}.model.md"), "")
+    try:
+        arch = _json.loads(read_text(os.path.join(sd, f"{date}.jev.json"), "") or "{}")
+    except Exception:
+        arch = {}
+    pred = arch.get("prediction") or {}
+    ans = (pred.get("response") or {}).get("answers") or {}
+
+    lines = [PREDICT_HEADING, ""]
+    got = False
+    for key, label in (("prediction", "方向"), ("magnitude", "幅度")):
+        v = ans.get(key) or {}
+        choice = v.get("choice")
+        if not choice:
+            continue
+        conf = v.get("confidence")
+        s = f"- {label}: **{PREDICTION_LABELS.get(choice, choice)}**"
+        if isinstance(conf, (int, float)):
+            s += f"（置信度 {conf:.2f}）"
+        lines.append(s)
+        got = True
+    if not got:
+        lines.append(f"- 状态: {pred.get('status') or 'unavailable'}"
+                     f" —— {pred.get('error') or '本次没有拿到预测'}")
+
+    concl = ""
+    points = []
+    for ln in model_md.splitlines():
+        if not ln.startswith("- "):
+            continue
+        body = ln[2:].strip()
+        if body.startswith("结论:") and not concl:
+            concl = body.split(":", 1)[1].strip()
+        elif body.startswith(("上证 ", "沪深300 ", "两市成交额")):
+            points.append(body.split("（")[0].strip())
+    if concl:
+        lines.append(f"- 模型信号结论: {concl}")
+    if points:
+        lines.append("- 关键点位: " + " ｜ ".join(points[:3]))
+    lines.append("")
+    lines.append("以上为模型对下一交易日的判断, 与操作建议并列展示, 不构成投资建议")
+    return "\n".join(lines)
+
+
+def _append_model_prediction(daily, tag="cloud"):
+    """把模型预测写进 <date>.md 与 latest.md。异常一律吞掉, 不许弄红 run。"""
+    try:
+        from lidaxiao.textutil import read_text, write_text
+
+        dates = sorted({f[:-3] for f in daily or []})
+        if not dates:
+            log("模型预测: 本 run 没有发布日报, 跳过")
+            return
+        date = dates[-1]
+        block = _model_prediction_block(date)
+        sd = os.path.join(WORKDIR, "docs", "signal")
+        touched = []
+        for name in (f"{date}.md", "latest.md"):
+            p = os.path.join(sd, name)
+            text = read_text(p, "")
+            if not text.strip():
+                continue
+            write_text(p, _strip_section(text, PREDICT_HEADING) + "\n\n" + block + "\n")
+            touched.append(name)
+        if not touched:
+            log("模型预测: 两份信号文件都不存在, 跳过")
+            return
+        for ln in block.splitlines():
+            if ln.startswith("- 方向:") or ln.startswith("- 幅度:") or ln.startswith("- 状态:"):
+                log(f"🎯 模型预测{ln[1:]}")
+        subprocess.run(["git", "add", "docs/signal"], cwd=WORKDIR, check=True,
+                       capture_output=True, timeout=30)
+        _ensure_git_user()
+        diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=WORKDIR,
+                              capture_output=True, timeout=30)
+        if diff.returncode == 0:
+            log("模型预测无变化, 跳过提交")
+            return
+        subprocess.run(["git", "commit", "-m",
+                        f"docs: update model prediction [{tag}] [skip ci]"],
+                       cwd=WORKDIR, check=True, capture_output=True, timeout=30)
+        if _push():
+            log(f"✅ 模型预测已并入 {', '.join(touched)} 并推送")
+    except Exception as e:
+        log(f"⚠️ 模型预测写入失败 (已忽略): {type(e).__name__}: {e}")
 
 
 def _publish_signal(args, daily, tag="cloud"):

@@ -370,7 +370,13 @@ chk("当天建议用的是已发布的日报", _j["date"] == day and _j["status"
 chk("引用都在那份日报里找得到",
     all(norm(c["text"]) in norm(REPORT) for c in _j["citations"]), _j["citations"])
 chk("调了一次 LLM", len(CALLS) == 1, CALLS)
-chk("日报与建议各推一次", len(PUSHED) == 2, PUSHED)
+chk("日报、建议、模型预测各推一次", len(PUSHED) == 3, PUSHED)
+_latest = read(os.path.join(_sdir, "latest.md"))
+chk("latest.md 带模型预测节且收尾正确",
+    "## 模型预测" in _latest and _latest.rstrip().endswith("不构成投资建议"),
+    _latest[-160:])
+chk("模型预测节与当日建议文件一致",
+    _latest == read(os.path.join(_sdir, f"{day}.md")))
 
 # ③ 日报推送失败 -> 一个建议都不许生成
 tmp_f = env(keep_reports=False)

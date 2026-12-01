@@ -157,13 +157,84 @@ def evaluate(report_text, signal_text, cfg=None, key=None, timeout=60):
     return base
 
 
+#: 模型预测: 与上面四道"评估已有文字"的题不同, 这题要的是对下一交易日的判断。
+#: 输入直接把【报告原话】+【模型信号全文】(含当日市场指标与点位) 一起喂进去 ——
+#: 只给报告等于让人隔着雾看盘, 只给模型信号则没有原话可对照。
+PREDICTION_QUESTIONS = {
+    "prediction": {"type": "choice",
+                   "instructions": "根据当日报告与市场数据，预测下一个交易日上证指数的方向",
+                   "criteria": {"up": "上涨", "flat": "横盘震荡", "down": "下跌"}},
+    "magnitude": {"type": "choice",
+                  "instructions": "预测下一个交易日上证指数的涨跌幅度",
+                  "criteria": {"small": "1%以内", "medium": "1%到2%", "large": "超过2%"}},
+}
+
+#: 中文名, 归档与日志都用这一份, 免得两处各写一遍
+PREDICTION_LABELS = {"up": "上涨", "flat": "横盘", "down": "下跌",
+                     "small": "1%以内", "medium": "1%到2%", "large": "超过2%"}
+
+
+def build_prediction_request(report_text, model_md):
+    return {"model": MODEL,
+            "state": build_state(report_text, model_md),
+            "questions": PREDICTION_QUESTIONS}
+
+
+def annotate_prediction(response):
+    """把预测翻成人话: 「预测=下跌(0.58) 幅度=1%到2%(0.41)」。只读不改。"""
+    ans = ((response or {}).get("answers") or {})
+    out = []
+    for name in ("prediction", "magnitude"):
+        v = (ans.get(name) or {})
+        choice = v.get("choice")
+        if not choice:
+            continue
+        conf = v.get("confidence")
+        label = PREDICTION_LABELS.get(choice, choice)
+        out.append(f"{'预测' if name == 'prediction' else '幅度'}={label}"
+                   + (f"({conf:.2f})" if isinstance(conf, (int, float)) else ""))
+    return out
+
+
+def evaluate_prediction(report_text, model_md, cfg=None, key=None, timeout=60):
+    """模型预测 -> 归档里的一项。失败一律 status=unavailable, 绝不抛。"""
+    if key is None:
+        key = load_key(cfg)
+    body = build_prediction_request(report_text, model_md)
+    base = {"schema": SCHEMA, "status": "ok", "request": body,
+            "response": None, "response_sha256": "", "annotations": [], "error": ""}
+    if not key:
+        base.update({"status": "unavailable", "error": "没有 jev key (JEV_TOKEN 或 .creds/jev_token)"})
+        return base
+    if not (model_md or "").strip():
+        base.update({"status": "unavailable", "error": "没有模型信号正文, 无法预测"})
+        return base
+    try:
+        raw, data = _post(body, key, timeout=timeout)
+    except Exception as e:
+        base.update({"status": "unavailable",
+                     "error": f"{type(e).__name__}: {str(e)[:200]}"})
+        return base
+    base["response"] = data
+    base["response_sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    base["annotations"] = annotate_prediction(data)
+    if not isinstance(data.get("answers"), dict):
+        base.update({"status": "unavailable", "error": "响应里没有 answers"})
+    return base
+
+
 def build_archive(date, signal_md, model_md, report_text, cfg=None, key=None,
                   timeout=60):
-    """两份信号各评估一次, 合成一个归档 dict(不写盘)。"""
+    """两份信号各评估一次 + 一项模型预测, 合成一个归档 dict(不写盘)。
+
+    `prediction` 是后加的一项(与 targets 平级), 老版本只有 targets 时读它得 None,
+    所以是加字段不升 schema。
+    """
     return {"schema": SCHEMA, "date": date, "targets": {
         "signal": evaluate(report_text, signal_md, cfg=cfg, key=key, timeout=timeout),
         "model": evaluate(report_text, model_md, cfg=cfg, key=key, timeout=timeout),
-    }}
+    }, "prediction": evaluate_prediction(report_text, model_md, cfg=cfg, key=key,
+                                         timeout=timeout)}
 
 
 def write_archive(date, archive):
