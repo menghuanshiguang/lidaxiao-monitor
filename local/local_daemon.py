@@ -759,19 +759,20 @@ def _advice_direction(text):
 
 
 def _fmt_point(s):
-    """把 1899564690616.6875 元 这类原始大数换成亿/万, 免得点位行没法看。"""
+    """点位行格式化: 大额元折算成亿, 长小数压到 2 位(市场数据是 float, 会带 3653.2212499999996 这种尾巴)。"""
+    s = re.sub(r"(\d+(?:\.\d+)?)e\+?(\d+)",
+               lambda mm: f"{float(mm.group(1)) * 10 ** int(mm.group(2)):.0f}", s)
     m = re.search(r"(\d+(?:\.\d+)?)\s*元", s)
-    if not m:
-        return s
-    try:
-        v = float(m.group(1))
-    except ValueError:
-        return s
-    if v >= 1e8:
-        return s.replace(m.group(0), f"{v / 1e8:.0f} 亿元")
-    if v >= 1e4:
-        return s.replace(m.group(0), f"{v / 1e4:.0f} 万元")
-    return s
+    if m:
+        try:
+            v = float(m.group(1))
+        except ValueError:
+            v = 0.0
+        if v >= 1e8:
+            s = s.replace(m.group(0), f"{v / 1e8:.0f} 亿元")
+        elif v >= 1e4:
+            s = s.replace(m.group(0), f"{v / 1e4:.0f} 万元")
+    return re.sub(r"(\d+\.\d{3,})", lambda mm: f"{float(mm.group(1)):.2f}", s)
 
 
 def _prediction_payload(date, advice_text=""):
