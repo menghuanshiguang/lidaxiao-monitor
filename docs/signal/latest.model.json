@@ -109,9 +109,9 @@
     {
       "key": "brent",
       "name": "布伦特原油",
-      "value": 91.94,
+      "value": 92.162,
       "unit": "美元/桶",
-      "change_pct": 1.67,
+      "change_pct": 1.92,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -149,7 +149,7 @@
     {
       "key": "cnh",
       "name": "离岸人民币USD/CNH",
-      "value": 6.655,
+      "value": 6.6549,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -159,7 +159,7 @@
     {
       "key": "copper",
       "name": "铜价",
-      "value": 12300.79,
+      "value": 12301.395,
       "unit": "美元",
       "change_pct": 1.72,
       "quality": "high",
@@ -169,9 +169,9 @@
     {
       "key": "dollar_index",
       "name": "美元指数",
-      "value": 104.19825,
+      "value": 104.20230000000001,
       "unit": "点",
-      "change_pct": 0.5054499855310146,
+      "change_pct": 0.5257065689206142,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -179,9 +179,9 @@
     {
       "key": "gold",
       "name": "黄金",
-      "value": 3669.573,
+      "value": 3672.33,
       "unit": "美元/盎司",
-      "change_pct": 0.09,
+      "change_pct": 0.18,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -229,9 +229,9 @@
     {
       "key": "hsi",
       "name": "恒生指数",
-      "value": 22788.92,
+      "value": 22800.89,
       "unit": "点",
-      "change_pct": -0.5,
+      "change_pct": -0.44,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -239,9 +239,9 @@
     {
       "key": "hstech",
       "name": "恒生科技",
-      "value": 3583.7,
+      "value": 3587.07,
       "unit": "点",
-      "change_pct": -2.4,
+      "change_pct": -2.31,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0

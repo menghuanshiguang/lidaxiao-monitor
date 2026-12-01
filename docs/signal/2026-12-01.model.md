@@ -17,19 +17,19 @@
 - 上证指数（a_shanghai）3653.22 点 ｜ high 距 0 天
 - 深证成指（a_shenzhen）11001.46 点 ｜ high 距 0 天
 - 上涨家数（a_up_count）1429.0 家 ｜ medium 距 0 天
-- 布伦特原油（brent）91.94 美元/桶 ｜ medium 距 0 天
+- 布伦特原油（brent）92.162 美元/桶 ｜ medium 距 0 天
 - 中国10年期国债收益率（cn10y）1.584 % ｜ medium as_of=2026-11-30 距 1 天
 - 中国2年期国债收益率（cn2y）1.2021 % ｜ medium as_of=2026-11-30 距 1 天
 - 中国10Y-2Y期限利差（cn_yield_spread）0.38190000000000013 % ｜ medium as_of=2026-11-30 距 1 天
-- 离岸人民币USD/CNH（cnh）6.655  ｜ medium 距 0 天
-- 铜价（copper）12300.79 美元 ｜ high 距 0 天
-- 美元指数（dollar_index）104.19825 点 ｜ high 距 0 天
-- 黄金（gold）3669.573 美元/盎司 ｜ high 距 0 天
+- 离岸人民币USD/CNH（cnh）6.6549  ｜ medium 距 0 天
+- 铜价（copper）12301.395 美元 ｜ high 距 0 天
+- 美元指数（dollar_index）104.20230000000001 点 ｜ high 距 0 天
+- 黄金（gold）3672.33 美元/盎司 ｜ high 距 0 天
 - 沪深300市净率（hs300_pb）1.35  ｜ medium 距 0 天
 - 沪深300 PB 10年分位（hs300_pb_percentile_10y）18.846153846153847 % ｜ medium 距 0 天
 - 沪深300市盈率（hs300_pe）12.91  ｜ medium 距 0 天
 - 沪深300 PE 10年分位（hs300_pe_percentile_10y）57.30769230769231 % ｜ medium 距 0 天
-- 恒生指数（hsi）22788.92 点 ｜ medium 距 0 天
-- 恒生科技（hstech）3583.7 点 ｜ medium 距 0 天
+- 恒生指数（hsi）22800.89 点 ｜ medium 距 0 天
+- 恒生科技（hstech）3587.07 点 ｜ medium 距 0 天
 
 以上为模型结合当日视频与市场数据的分析,不构成投资建议
