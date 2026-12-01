@@ -1,9 +1,9 @@
 {
   "date": "2026-12-01",
   "as_of": "2026-12-01 15:00",
-  "stance": "中性",
+  "stance": "警示",
   "action": "观望",
-  "strength": 2,
+  "strength": 1,
   "horizon": "中线",
   "market": [
     {
@@ -109,9 +109,9 @@
     {
       "key": "brent",
       "name": "布伦特原油",
-      "value": 92.479,
+      "value": 93.657,
       "unit": "美元/桶",
-      "change_pct": 2.25,
+      "change_pct": 3.56,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -149,7 +149,7 @@
     {
       "key": "cnh",
       "name": "离岸人民币USD/CNH",
-      "value": 6.6677,
+      "value": 6.6678,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -159,9 +159,9 @@
     {
       "key": "copper",
       "name": "铜价",
-      "value": 12300.9575,
+      "value": 12315.085,
       "unit": "美元",
-      "change_pct": 1.71,
+      "change_pct": 1.81,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -169,9 +169,9 @@
     {
       "key": "dollar_index",
       "name": "美元指数",
-      "value": 104.2428,
+      "value": 104.39375,
       "unit": "点",
-      "change_pct": 0.531494164174795,
+      "change_pct": 0.6964406289186709,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -179,9 +179,9 @@
     {
       "key": "gold",
       "name": "黄金",
-      "value": 3691.78,
+      "value": 3671.713,
       "unit": "美元/盎司",
-      "change_pct": 0.74,
+      "change_pct": 0.14,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -255,7 +255,25 @@
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "指数点位"
+      "note": "指数位置仅作参照"
+    },
+    {
+      "asset": "深证",
+      "indicator": "a_shenzhen",
+      "value": 11001.46,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "指数位置仅作参照"
+    },
+    {
+      "asset": "创业板",
+      "indicator": "a_chinext",
+      "value": 2469.09,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "成长板块位置仅作参照"
     },
     {
       "asset": "沪深300",
@@ -264,25 +282,16 @@
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "指数点位"
+      "note": "大盘蓝筹位置仅作参照"
     },
     {
-      "asset": "下跌家数",
-      "indicator": "a_down_count",
-      "value": 3826.0,
-      "unit": "家",
-      "quality": "medium",
+      "asset": "科创50",
+      "indicator": "a_kc50",
+      "value": 1371.68,
+      "unit": "点",
+      "quality": "high",
       "as_of": "",
-      "note": "当日下跌家数"
-    },
-    {
-      "asset": "上涨家数",
-      "indicator": "a_up_count",
-      "value": 1429.0,
-      "unit": "家",
-      "quality": "medium",
-      "as_of": "",
-      "note": "当日上涨家数"
+      "note": "科创板位置仅作参照"
     },
     {
       "asset": "两市成交额",
@@ -291,16 +300,43 @@
       "unit": "元",
       "quality": "high",
       "as_of": "",
-      "note": "当日成交额"
+      "note": "成交额反映交投活跃度"
     },
     {
-      "asset": "沪深300 PB 10年分位",
+      "asset": "上涨家数",
+      "indicator": "a_up_count",
+      "value": 1429.0,
+      "unit": "家",
+      "quality": "medium",
+      "as_of": "",
+      "note": "上涨家数偏少"
+    },
+    {
+      "asset": "下跌家数",
+      "indicator": "a_down_count",
+      "value": 3826.0,
+      "unit": "家",
+      "quality": "medium",
+      "as_of": "",
+      "note": "下跌家数显著多于上涨家数，追高需谨慎"
+    },
+    {
+      "asset": "平盘家数",
+      "indicator": "a_flat_count",
+      "value": 127.0,
+      "unit": "家",
+      "quality": "medium",
+      "as_of": "",
+      "note": "平盘家数供参考"
+    },
+    {
+      "asset": "沪深300市净率分位",
       "indicator": "hs300_pb_percentile_10y",
       "value": 17.624521072796934,
       "unit": "%",
       "quality": "medium",
       "as_of": "",
-      "note": "估值分位"
+      "note": "市净率十年分位偏低，支撑价投视角"
     },
     {
       "asset": "沪深300市盈率",
@@ -309,23 +345,129 @@
       "unit": "",
       "quality": "medium",
       "as_of": "",
-      "note": "估值水平"
+      "note": "市盈率水平供估值参考"
+    },
+    {
+      "asset": "中国10年期国债收益率",
+      "indicator": "cn10y",
+      "value": 1.5626,
+      "unit": "%",
+      "quality": "medium",
+      "as_of": "2026-12-01",
+      "note": "无风险利率低位"
+    },
+    {
+      "asset": "中国2年期国债收益率",
+      "indicator": "cn2y",
+      "value": 1.176,
+      "unit": "%",
+      "quality": "medium",
+      "as_of": "2026-12-01",
+      "note": "短端利率低位"
+    },
+    {
+      "asset": "中国10Y-2Y期限利差",
+      "indicator": "cn_yield_spread",
+      "value": 0.38660000000000005,
+      "unit": "%",
+      "quality": "medium",
+      "as_of": "2026-12-01",
+      "note": "期限利差供参考"
+    },
+    {
+      "asset": "离岸人民币",
+      "indicator": "cnh",
+      "value": 6.6678,
+      "unit": "",
+      "quality": "medium",
+      "as_of": "",
+      "note": "汇率位置供参考"
+    },
+    {
+      "asset": "美元指数",
+      "indicator": "dollar_index",
+      "value": 104.39375,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "美元指数位置供参考"
+    },
+    {
+      "asset": "黄金",
+      "indicator": "gold",
+      "value": 3671.713,
+      "unit": "美元/盎司",
+      "quality": "high",
+      "as_of": "",
+      "note": "黄金价格供参考"
+    },
+    {
+      "asset": "铜价",
+      "indicator": "copper",
+      "value": 12315.085,
+      "unit": "美元",
+      "quality": "high",
+      "as_of": "",
+      "note": "铜价供参考"
+    },
+    {
+      "asset": "布伦特原油",
+      "indicator": "brent",
+      "value": 93.657,
+      "unit": "美元/桶",
+      "quality": "medium",
+      "as_of": "",
+      "note": "油价供参考"
+    },
+    {
+      "asset": "恒生指数",
+      "indicator": "hsi",
+      "value": 22800.89,
+      "unit": "点",
+      "quality": "medium",
+      "as_of": "",
+      "note": "港股位置供参考"
+    },
+    {
+      "asset": "恒生科技",
+      "indicator": "hstech",
+      "value": 3587.07,
+      "unit": "点",
+      "quality": "medium",
+      "as_of": "",
+      "note": "港股科技位置供参考"
     }
   ],
   "key_points": [
-    "报告整体偏多定性，但多处强调“不敢放炮”，不能把偏多表述直接当成追高依据。",
-    "价值投资口径强调价格打对折才叫价值投资，当前更应等待价格与价值匹配。",
-    "报告同时提示“往上追”和“加杠杆”的风险，操作上不宜追涨。",
-    "结合当日市场广度偏弱，策略以观望为主，等待更明确的量化确认。"
+    "视频4以“波澜壮阔的牛市”“全部外资空翻多”给出偏多叙事，但同时提示“往上追”的追高风险。",
+    "视频3称“咱是没涨之前说曙光已经出现”，但补充“这个也是还不敢放炮”，偏多尚缺量化确认。",
+    "视频5强调“一块钱的东西跌到五毛钱的时候，这个叫价值投资”，并警示“不要一块钱的东西一百块钱去买”。",
+    "视频4用“总市值那么低”表达估值偏低，但踏空后追高需防套牢。",
+    "当日市场下跌家数显著多于上涨家数，操作上宜观望，等待不追高。"
   ],
   "citations": [
+    {
+      "text": "牛市是一个波澜壮阔的",
+      "video": "BV1nF1vzFE5H",
+      "time": "17:32"
+    },
     {
       "text": "咱是没涨之前说曙光已经出现",
       "video": "BV1N81vzzEi1",
       "time": "17:14"
     },
     {
+      "text": "国常会里面还有一个重要的信息是加大分红",
+      "video": "BV1N81vzzEi1",
+      "time": "17:14"
+    },
+    {
       "text": "一块钱的东西跌到五毛钱的时候，这个叫价值投资",
+      "video": "BV1PD1ezKEVh",
+      "time": "17:41"
+    },
+    {
+      "text": "不要一块钱的东西一百块钱去买",
       "video": "BV1PD1ezKEVh",
       "time": "17:41"
     }
