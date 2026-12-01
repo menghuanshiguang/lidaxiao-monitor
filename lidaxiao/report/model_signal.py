@@ -8,6 +8,10 @@
    更不许进结论 —— 债券那种「八个月前的数」正是这样漏进来的。
 2. 模型给出的**每个数字和点位**都必须对上输入的某个指标, 对不上就丢掉并记一行日志。
    宁可少一条, 不许让一个没人能核的数留在文件里。
+   **两条线不许互相作证** (验收员 2026-12-01): 市场数字只能出现在 points 里, 且必须
+   绑定 indicator 并**数值完全相等** —— 四舍五入(1.584 写成 1.58)也算编造; 结论文字
+   里的数只能来自日报正文(他的原话), 绝不拿"这个数在某个指标里出现过"当通过条件。
+   合并成一个允许集合就等于没校验: 报告里一句「3500点」会把一个市场数字放过去。
 3. 当天没有日报, 一份文件也不写。没有输入就没有输出, 不留空壳。
 4. 市场指标整张表都不可用时同样不写: 没有依据的"模型信号"就是自己编的市场判断。
 
@@ -98,27 +102,10 @@ def load_market():
     return market
 
 
-def _scaled(v):
-    """同一个数在不同量纲下的写法: 1.234e12 也可能被写成 1.234(万亿) 或 12344(亿)。"""
-    out = {v}
-    for div in (1e4, 1e8, 1e12):
-        if abs(v) >= div:
-            out.add(v / div)
-    return out
-
-
-def allowed_values(market, report_text=""):
-    """允许出现在结论里的数: 可用指标的取值/涨跌幅 + 报告里本来就有的数。
-
-    报告里本来就有的数也算"输入" —— 他说的「3500点」是原话, 不是模型编的。
-    """
+def report_numbers(report_text):
+    """日报正文里出现过的数 —— 结论文字唯一允许引用的一类数(他的原话)。"""
     vals = set()
-    for row in market.values():
-        vals |= _scaled(row["value"])
-        chg = row.get("change_pct")
-        if chg is not None:
-            vals |= _scaled(abs(chg))
-    for tok in NUM_RE.findall(report_text or ""):
+    for tok in NUM_RE.findall(INDEX_NAME_RE.sub("", report_text or "")):
         try:
             vals.add(float(tok))
         except ValueError:
@@ -126,23 +113,20 @@ def allowed_values(market, report_text=""):
     return vals
 
 
-def _tol(token):
-    """按模型自己写出的位数定价差: 写 3651 就按整数比, 写 3651.2 就按小数比。"""
-    dec = len(token.split(".")[1]) if "." in token else 0
-    return 0.5 * (10 ** -dec) + 1e-9
-
-
 def number_ok(token, allowed):
+    """数值相等才算数, 不接受四舍五入/量纲换算意义上的"接近"。"""
     try:
         x = float(token)
     except (TypeError, ValueError):
         return False
-    tol = _tol(token)
-    return any(abs(v - x) <= tol for v in allowed)
+    return any(abs(v - x) <= 1e-9 for v in allowed)
 
 
 def bad_numbers(text, allowed):
-    """一段文字里对不上输入的数; 空列表 = 这段文字可以留。"""
+    """一段文字里对不上日报原话的数; 空列表 = 这段文字可以留。
+
+    注意: 这里**只查日报正文那条线**。市场数字不许走文字, 只能走 points 并带 indicator。
+    """
     text = INDEX_NAME_RE.sub("", text or "")
     return [t for t in NUM_RE.findall(text) if not number_ok(t, allowed)]
 
@@ -159,24 +143,26 @@ def _verify_point(p, market, allowed, dropped):
         dropped.append((str(p.get("asset") or key or "point"), "指标不存在或不可用"))
         return None
     raw = p.get("value")
-    token = str(raw).rstrip("0").rstrip(".") if isinstance(raw, float) else str(raw)
     try:
         val = float(raw)
     except (TypeError, ValueError):
         dropped.append((key, "点位不是数字"))
         return None
-    if abs(val - row["value"]) > _tol(token):
-        dropped.append((key, f"点位 {val} 与指标值 {row['value']} 不符"))
+    # 只认完全相等: 1.584 写成 1.58 是模型自己四舍五入出来的数, 不是源值
+    if abs(val - row["value"]) > 1e-9:
+        dropped.append((key, f"点位 {val} 与指标值 {row['value']} 不相等(不许四舍五入)"))
         return None
     note = str(p.get("note") or "").strip()
     bad = bad_numbers(note, allowed)
     if bad:
-        dropped.append((key, f"note 里的数对不上输入: {bad}"))
+        dropped.append((key, f"note 里的数不在日报正文里: {bad}"))
         return None
     return {"asset": str(p.get("asset") or row["name"]),
             "indicator": key,
             "value": val,
             "unit": row["unit"],
+            "quality": row["quality"],
+            "as_of": row["as_of"],
             "note": note}
 
 
@@ -186,7 +172,7 @@ def build_model_signal(date, report_text, market, payload=None, dropped=None):
     sections = report_sections(report_text)
     if not sections or not market:
         return None
-    allowed = allowed_values(market, report_text)
+    allowed = report_numbers(report_text)
     market_rows = sorted(market.values(), key=lambda r: r["key"])[:MARKET_LIMIT]
     coverage = {"videos": sum(1 for s in sections if s["key"].startswith("BV")),
                 "weibo": sum(1 for s in sections if s["key"].startswith("wb")),
@@ -224,7 +210,7 @@ def build_model_signal(date, report_text, market, payload=None, dropped=None):
             continue
         bad = bad_numbers(text, allowed)
         if bad:
-            dropped.append(("key_point", f"里的数对不上输入: {bad}"))
+            dropped.append(("key_point", f"里的数不在日报正文里: {bad}"))
             continue
         key_points.append(text)
 
@@ -307,7 +293,8 @@ def write_model_signal(sig):
 # ---------------------------------------------------------------- 生成
 SYSTEM = (
     "你把当天视频的发言与当天可用的市场指标合起来给一个操作提示。铁律: "
-    "① 只能引用给定指标里的数值, 不许出现输入里没有的数字、点位或行情; "
+    "① 结论文字里只能出现报告原话中已有的数字; 市场数字只能写进 points, "
+    "必须带 indicator 且与指标值完全相等, 不许四舍五入; "
     "② points 每一条都必须带 indicator, 且 value 必须等于该指标的值; "
     "③ 不许编造报告里没有的观点, citations 必须是报告某一节里逐字出现的原话; "
     "④ stance 只能取 看多/看空/中性/警示, action 只能取 买入/加仓/持有/观望/减仓/卖出; "

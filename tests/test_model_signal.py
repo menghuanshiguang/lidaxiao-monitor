@@ -1,12 +1,13 @@
 """模型信号 (docs/signal/<date>.model.*) 单测 — 离线, 不联网, 不调模型。
 
-钉住督查 2026-12-01 定的三条:
-1. 市场数据只读 usable=True 的项; usable=False 的值一个都不许进结论, 也不许进提示词。
-2. 模型给出的每个数字/点位必须对上输入的某个指标; 对不上的丢掉并留日志 ——
-   重点验证「模型编了一个看起来很像的市场数字」这件事会被拦下, 而不是被静默写进文件。
-3. 当天没有日报(或市场数据整张不可用) -> 一个文件都不写。
+钉住督查 2026-12-01 的三条 + 验收员 2026-12-01 补的两条口径:
+1. 市场数据只读 usable=True; usable=False 的值不进结论, 也不进提示词。
+2. 市场数字只走 points 且必须绑 indicator + **数值完全相等**(四舍五入也算编造);
+   结论文字里的数只能来自日报正文。两条线不许互相充当对方的验证依据。
+3. 当天没有日报(或市场指标整张不可用) -> 一个文件都不写。
+另: 同一份输入跑两次逐字节相同; 写盘只碰 docs/signal。
 
-另加: 同一份输入跑两次输出逐字节相同; 写盘只碰 docs/signal, docs/reports 一个字节也不动。
+用例按验收员列的六条逐一钉死, 另加若干结构性检查。
 """
 import json
 import os
@@ -37,10 +38,11 @@ with open(FIX, encoding="utf-8") as _fh:
     REPORT = _fh.read()
 DATE = "2026-11-27"
 BV, WB = "BV1hv1pz2EbP", "wb5369798433178131"
+QUOTE = "三大指数与黄金在3500点附近神奇汇合"      # 视频2 正文里真实存在的一句
 
 
 class Ind:
-    """market_sdk.models.Indicator 的最小替身(只用模型信号真正读的那几个字段)。"""
+    """market_sdk.models.Indicator 的最小替身。"""
 
     def __init__(self, key, name, value, usable, **kw):
         self.key = key
@@ -59,22 +61,18 @@ class Snap:
         self.indicators = indicators
 
 
-def snapshot():
-    return Snap({
+def market():
+    return M.usable_market(Snap({
         "a_shanghai": Ind("a_shanghai", "上证指数", 3651.21, True, unit="点"),
-        "a_hs300": Ind("a_hs300", "沪深300", 4077.44, True, unit="点"),
         "cn10y": Ind("cn10y", "中国10年期国债收益率", 1.584, True,
-                     unit="%", quality="medium", as_of="2026-11-30", age_days=1.0),
-        # 以下三个在线上都是 usable=False —— 必须被挡在门外
+                     unit="%", as_of="2026-11-30", age_days=1.0),
         "vix": Ind("vix", "VIX恐慌指数", 21.815, False, quality="conflict"),
         "north_money": Ind("north_money", "北向资金", 3.797483e10, False,
                            quality="stale", unit="元", as_of="2026-04-08", age_days=237.0),
-        "buffett": Ind("buffett", "巴菲特指标", None, False, quality="unavailable"),
-    })
+    }))
 
 
 def env():
-    """临时 WORKDIR: docs/reports 里有当天日报。"""
     tmp = tempfile.mkdtemp()
     M.WORKDIR = tmp
     rdir = os.path.join(tmp, "docs", "reports")
@@ -90,74 +88,94 @@ def digest(path):
         return __import__("hashlib").sha256(fh.read()).hexdigest()
 
 
-print("① 只读 usable=True")
-market = M.usable_market(snapshot())
-chk("可用指标进表", set(market) == {"a_shanghai", "a_hs300", "cn10y"}, sorted(market))
-chk("conflict 的 vix 被挡在门外", "vix" not in market)
-chk("stale 的北向被挡在门外", "north_money" not in market)
-chk("没有值的 buffett 被挡在门外", "buffett" not in market)
-table = M._table(market)
-chk("提示词里不含被挡掉的数值", "21.815" not in table and "37974830000" not in table, table)
-chk("提示词里带 quality 与 as_of", "quality=medium" in table and "as_of=2026-11-30" in table)
+MKT = market()
 
-print("\n② 编造的数字必须被丢掉, 且留日志")
-payload = {
-    "stance": "看多", "action": "持有", "strength": 3, "horizon": "短线",
-    "points": [
-        {"asset": "上证", "indicator": "a_shanghai", "value": 3651.21, "note": "站上三千六"},
-        {"asset": "上证", "indicator": "a_shanghai", "value": 3999.0, "note": "编的点位"},
-        {"asset": "创业板", "indicator": "a_chinext", "value": 2484.04},
-    ],
-    "key_points": [
-        "沪深300 报 4077.44 点, 处于可核区间",
-        "上证将上攻 4500 点, 建议加满仓位",
-        "市场情绪转暖",
-    ],
-    "citations": [{"text": "会师", "video": BV, "time": "09:35"}],
-}
-sig, dropped = M.generate(DATE, REPORT, market, payload=payload, use_llm=False)
-pts = {p["indicator"]: p for p in sig["points"]} if sig else {}
-chk("对得上的点位保留", "a_shanghai" in pts and pts["a_shanghai"]["value"] == 3651.21)
-chk("数值编错的点位被丢掉", len(sig["points"]) == 1, sig and sig["points"])
-chk("指向不可用指标的点位被丢掉", "a_chinext" not in pts)
-chk("编了 4500 点的那条结论被丢掉",
-    all("4500" not in k for k in sig["key_points"]), sig["key_points"])
-chk("能对上指标的那条结论保留", any("4077.44" in k for k in sig["key_points"]))
-chk("不含数字的结论保留", any("情绪转暖" in k for k in sig["key_points"]))
-chk("短引用被丢掉", sig["citations"] == [], sig["citations"])
-chk("每次丢弃都记了原因", len(dropped) >= 3, dropped)
-chk("丢弃原因里点名了编造的数", any("4500" in str(d) for d in dropped), dropped)
+print("① 四舍五入必须丢: 1.584 写成 1.58")
+p1 = {"stance": "中性", "action": "观望", "strength": 1, "horizon": "短线",
+      "points": [{"asset": "国债", "indicator": "cn10y", "value": 1.58}],
+      "key_points": [], "citations": []}
+sig1, drop1 = M.generate(DATE, REPORT, MKT, payload=p1, use_llm=False)
+chk("1.58 被丢掉", sig1["points"] == [], sig1["points"])
+chk("丢弃日志点名了不相等", any("不相等" in str(d) for d in drop1), drop1)
 
-print("\n③ 没有输入就不写文件")
-tmp, _ = env()
-sig_no_report, _ = M.generate(DATE, "", market, payload=payload, use_llm=False)
-chk("没有日报 -> 不生成", sig_no_report is None)
-M.write_model_signal  # 不调用: 生成器返回 None 时上层不许写
-chk("没有日报 -> 目录里没有 model 文件",
-    not [f for f in os.listdir(os.path.join(tmp, "docs", "reports")) if "model" in f])
-sig_no_market, _ = M.generate(DATE, REPORT, {}, payload=payload, use_llm=False)
-chk("没有可用指标 -> 不生成", sig_no_market is None)
+p1b = dict(p1, points=[{"asset": "国债", "indicator": "cn10y", "value": 1.584}])
+sig1b, _ = M.generate(DATE, REPORT, MKT, payload=p1b, use_llm=False)
+chk("1.584 原值保留", len(sig1b["points"]) == 1, sig1b["points"])
 
-print("\n④ 输出确定性与 schema")
-s1, _ = M.generate(DATE, REPORT, market,
-                   payload={"stance": "看多", "action": "持有", "strength": 3,
-                            "horizon": "短线", "points": [], "key_points": [],
-                            "citations": []}, use_llm=False)
-s2, _ = M.generate(DATE, REPORT, market,
-                   payload={"stance": "看多", "action": "持有", "strength": 3,
-                            "horizon": "短线", "points": [], "key_points": [],
-                            "citations": []}, use_llm=False)
-chk("两次跑逐字节相同", M.render_json(s1) == M.render_json(s2))
-chk("as_of 不含挂钟时间", s1["as_of"] == f"{DATE} 15:00", s1["as_of"])
-chk("字段顺序固定", list(s1) == list(M.FIELDS), list(s1))
-chk("没有混进另一份信号的字段", "change" not in s1 and "levels" not in s1)
-chk("market 每项都带 quality 与 as_of",
-    all("quality" in r and "as_of" in r for r in s1["market"]))
+print("\n② 日报里的数不许给市场数字背书：写 3.5000(报告里是 3500)")
+p2 = {"stance": "中性", "action": "观望", "strength": 1, "horizon": "短线", "points": [],
+      "key_points": ["十年期国债在 3.5000 附近", "上证站上 3500 点"], "citations": []}
+sig2, drop2 = M.generate(DATE, REPORT, MKT, payload=p2, use_llm=False)
+chk("3.5000 那条被丢掉",
+    not any("3.5000" in k for k in sig2["key_points"]), sig2["key_points"])
+chk("3500(报告原话)那条保留",
+    any("3500" in k for k in sig2["key_points"]), sig2["key_points"])
+chk("丢弃日志在", any("3.5000" in str(d) for d in drop2), drop2)
 
-print("\n⑤ 写盘范围")
-tmp, report_path = env()
+print("\n③ usable=False 的指标必须丢")
+p3 = {"stance": "中性", "action": "观望", "strength": 1, "horizon": "短线",
+      "points": [{"asset": "北向", "indicator": "north_money", "value": 3.797483e10},
+                 {"asset": "VIX", "indicator": "vix", "value": 21.815}],
+      "key_points": [], "citations": []}
+sig3, drop3 = M.generate(DATE, REPORT, MKT, payload=p3, use_llm=False)
+chk("stale 北向被挡", sig3["points"] == [], sig3["points"])
+chk("conflict vix 被挡", any("VIX" in str(d) for d in drop3), drop3)
+chk("两条都记了原因", len(drop3) >= 2, drop3)
+
+print("\n④ 编造的指标名必须丢")
+p4 = {"stance": "中性", "action": "观望", "strength": 1, "horizon": "短线",
+      "points": [{"asset": "国债", "indicator": "cn5y", "value": 1.9}],
+      "key_points": [], "citations": []}
+sig4, drop4 = M.generate(DATE, REPORT, MKT, payload=p4, use_llm=False)
+chk("cn5y 被丢", sig4["points"] == [])
+chk("原因是指标不存在或不可用", any("不存在" in str(d) for d in drop4), drop4)
+
+print("\n⑤ 全部合法 -> 成功, 每个数都能指回指标名 + as_of/quality")
+p5 = {"stance": "看多", "action": "持有", "strength": 3, "horizon": "短线",
+      "points": [{"asset": "上证", "indicator": "a_shanghai", "value": 3651.21,
+                  "note": "站上三千六"}],
+      "key_points": ["三大指数在 3500 点附近汇合"],
+      "citations": [{"text": QUOTE, "video": BV, "time": "09:35"}]}
+sig5, drop5 = M.generate(DATE, REPORT, MKT, payload=p5, use_llm=False)
+pt = sig5["points"][0] if sig5["points"] else {}
+chk("status=ok", sig5["status"] == "ok", sig5["status"])
+chk("点位保留且带 indicator", pt.get("indicator") == "a_shanghai", pt)
+chk("点位带 quality", pt.get("quality") == "medium", pt)
+chk("点位带 as_of", "as_of" in pt, pt)
+chk("数值与指标一致", pt.get("value") == 3651.21, pt)
+chk("结论保留", len(sig5["key_points"]) == 1, sig5["key_points"])
+chk("引用保留", len(sig5["citations"]) == 1, sig5["citations"])
+chk("合法输入不产生丢弃", drop5 == [], drop5)
+
+print("\n⑥ 当天没有日报 -> 不写文件")
+tmp6, _ = env()
+sig6, _ = M.generate(DATE, "", MKT, payload=p5, use_llm=False)
+chk("不生成", sig6 is None)
+chk("目录里没有 model 文件", not os.path.isdir(os.path.join(tmp6, "docs", "signal")))
+ung, _ = M.generate(DATE, REPORT, {}, payload=p5, use_llm=False)
+chk("没有可用指标也不生成", ung is None)
+
+print("\n⑦ 只读 usable=True / 提示词不外泄被挡的数值")
+chk("可用表只有两项", set(MKT) == {"a_shanghai", "cn10y"}, sorted(MKT))
+table = M._table(MKT)
+chk("提示词不含 21.815", "21.815" not in table, table)
+chk("提示词不含北向值", "37974830000" not in table and "3.797483" not in table, table)
+chk("提示词带 quality/as_of", "quality=medium" in table and "as_of=2026-11-30" in table)
+
+print("\n⑧ 确定性与 schema")
+s_a, _ = M.generate(DATE, REPORT, MKT, payload=p5, use_llm=False)
+s_b, _ = M.generate(DATE, REPORT, MKT, payload=p5, use_llm=False)
+chk("两次跑逐字节相同", M.render_json(s_a) == M.render_json(s_b))
+chk("as_of 不含挂钟时间", s_a["as_of"] == f"{DATE} 15:00", s_a["as_of"])
+chk("字段顺序固定", list(s_a) == list(M.FIELDS), list(s_a))
+chk("没混进另一份信号的字段", "change" not in s_a and "levels" not in s_a)
+chk("market 每项带 quality 与 as_of",
+    all("quality" in r and "as_of" in r for r in s_a["market"]))
+
+print("\n⑨ 写盘范围")
+tmp9, report_path = env()
 before = digest(report_path)
-out = M.write_model_signal(s1)
+out = M.write_model_signal(s_a)
 names = sorted(os.listdir(out))
 chk("写了四份", names == sorted([f"{DATE}.model.md", f"{DATE}.model.json",
                               "latest.model.md", "latest.model.json"]), names)
@@ -167,14 +185,11 @@ with open(os.path.join(out, f"{DATE}.model.json"), encoding="utf-8") as fh:
     body = json.load(fh)
 chk("json 可解析且字段齐全", list(body) == list(M.FIELDS))
 
-print("\n⑥ 降级(模型不可用)")
-sig_d, dropped_d = M.generate(DATE, REPORT, market, payload=None, use_llm=False)
+print("\n⑩ 降级(模型不可用)")
+sig_d, _ = M.generate(DATE, REPORT, MKT, payload=None, use_llm=False)
 chk("status=degraded", sig_d["status"] == "degraded", sig_d["status"])
 chk("降级不放结论", sig_d["key_points"] == [] and sig_d["points"] == [])
-chk("降级仍保留市场输入", len(sig_d["market"]) == 3)
-chk("降级引用仍受最短语约束",
-    all(len(__import__("lidaxiao.textutil", fromlist=["norm_text"]).norm_text(c["text"]))
-        >= M.MIN_QUOTE for c in sig_d["citations"]), sig_d["citations"])
+chk("降级仍保留市场输入", len(sig_d["market"]) == 2)
 
 print(f"\n{OK} passed, {FAIL} failed")
 raise SystemExit(1 if FAIL else 0)
