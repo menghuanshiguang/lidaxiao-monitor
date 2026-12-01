@@ -3,8 +3,8 @@
   "as_of": "2026-12-01 15:00",
   "stance": "看多",
   "action": "持有",
-  "strength": 1,
-  "horizon": "中线",
+  "strength": 2,
+  "horizon": "长线",
   "market": [
     {
       "key": "a_chinext",
@@ -109,9 +109,9 @@
     {
       "key": "brent",
       "name": "布伦特原油",
-      "value": 94.1965,
+      "value": 94.2945,
       "unit": "美元/桶",
-      "change_pct": 4.17,
+      "change_pct": 4.27,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -149,7 +149,7 @@
     {
       "key": "cnh",
       "name": "离岸人民币USD/CNH",
-      "value": 6.6656,
+      "value": 6.6646,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -159,9 +159,9 @@
     {
       "key": "copper",
       "name": "铜价",
-      "value": 12283.4875,
+      "value": 12301.865,
       "unit": "美元",
-      "change_pct": 1.51,
+      "change_pct": 1.71,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -169,9 +169,9 @@
     {
       "key": "dollar_index",
       "name": "美元指数",
-      "value": 104.41145,
+      "value": 104.4257,
       "unit": "点",
-      "change_pct": 0.7186264107263529,
+      "change_pct": 0.7118742162631531,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -179,9 +179,9 @@
     {
       "key": "gold",
       "name": "黄金",
-      "value": 3656.8,
+      "value": 3672.09,
       "unit": "美元/盎司",
-      "change_pct": -0.38,
+      "change_pct": 0.17,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -255,7 +255,16 @@
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "上证指数水平，仅作市场背景"
+      "note": "上证指数点位"
+    },
+    {
+      "asset": "创业板",
+      "indicator": "a_chinext",
+      "value": 2469.09,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "创业板指点位"
     },
     {
       "asset": "沪深300",
@@ -264,16 +273,34 @@
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "沪深300指数水平，仅作市场背景"
+      "note": "沪深300点位"
     },
     {
-      "asset": "沪深300",
-      "indicator": "hs300_pb",
-      "value": 1.34,
-      "unit": "",
+      "asset": "A股",
+      "indicator": "a_up_count",
+      "value": 1429.0,
+      "unit": "家",
       "quality": "medium",
       "as_of": "",
-      "note": "市净率，估值背景"
+      "note": "上涨家数"
+    },
+    {
+      "asset": "A股",
+      "indicator": "a_down_count",
+      "value": 3826.0,
+      "unit": "家",
+      "quality": "medium",
+      "as_of": "",
+      "note": "下跌家数"
+    },
+    {
+      "asset": "A股",
+      "indicator": "a_market_amount",
+      "value": 1899564690616.6875,
+      "unit": "元",
+      "quality": "high",
+      "as_of": "",
+      "note": "两市成交额"
     },
     {
       "asset": "沪深300",
@@ -282,24 +309,24 @@
       "unit": "%",
       "quality": "medium",
       "as_of": "",
-      "note": "PB十年分位偏低，支持价值区间思路"
+      "note": "PB十年分位"
     },
     {
-      "asset": "全市场",
-      "indicator": "a_down_count",
-      "value": 3826.0,
-      "unit": "家",
+      "asset": "沪深300",
+      "indicator": "hs300_pe",
+      "value": 12.85,
+      "unit": "",
       "quality": "medium",
       "as_of": "",
-      "note": "下跌家数多于上涨家数，短线不宜追高"
+      "note": "沪深300市盈率"
     }
   ],
   "key_points": [
-    "视频将行情定性为“波澜壮阔的牛市”，并称“全部外资空翻多”，方向上偏多。",
-    "同一视频提示“往上追”和“或者是变成加杠杆”的风险，操作上不宜追高。",
-    "另一视频自述“咱是没涨之前说曙光已经出现”，但紧接着“这个也是还不敢放炮”，偏多尚未量化确认。",
-    "投教视频强调“一块钱的东西跌到五毛钱的时候，这个叫价值投资”，并反对“不要一块钱的东西一百块钱去买”。",
-    "综合看以持有为主，等待价格明显低于价值的区间，短线不追涨。"
+    "报告将行情定性为“波澜壮阔的牛市”，并称“全部外资空翻多”，整体偏多。",
+    "报告以“总市值115万亿元”配合“总市值那么低”表达估值偏低。",
+    "报告提示“加杠杆”和“往上追”的风险，操作上不宜追高。",
+    "报告认为价值投资是“一块钱的东西跌到五毛钱”才买，警示脱离价值追高。",
+    "综合看，维持偏多但以持有为主，等待更明确的量价确认。"
   ],
   "citations": [
     {
@@ -308,15 +335,20 @@
       "time": "17:32"
     },
     {
-      "text": "一块钱的东西跌到五毛钱的时候，这个叫价值投资",
+      "text": "它一块钱的东西跌到五毛钱的时候，这个叫价值投资",
       "video": "BV1PD1ezKEVh",
       "time": "17:41"
+    },
+    {
+      "text": "咱是没涨之前说曙光已经出现",
+      "video": "BV1N81vzzEi1",
+      "time": "17:14"
     }
   ],
   "coverage": {
     "videos": 5,
     "weibo": 0,
-    "usable_indicators": 44
+    "usable_indicators": 42
   },
   "status": "ok",
   "disclaimer": "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
