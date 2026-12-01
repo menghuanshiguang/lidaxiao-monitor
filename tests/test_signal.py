@@ -326,6 +326,11 @@ def _fake_llm(cfg, api_key, system, user):
 LLM.call_llm = _fake_llm
 CFG.load_config = lambda path=None: {}
 CFG.load_llm_key = lambda provider=None: "stub-key"
+# 市场数据(Rdata/market_sdk)在本机可能装着也可能没装, 更会真联网: 这里明确按"没有市场
+# 数据"跑, 只验接线; 有了市场数据后的行为由 test_jev_input.py 与 test_model_signal.py 管。
+import lidaxiao.report.model_signal as _MS  # noqa: E402
+_MS.load_market = lambda: {}
+LD._MARKET_CACHE = None
 
 
 class _P:

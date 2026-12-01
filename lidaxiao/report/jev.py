@@ -82,15 +82,61 @@ def load_key(cfg=None):
     return ""
 
 
-def build_state(report_text, signal_text):
-    """【报告原话】+【待评估】。少了前半段, overreach 判的不是我们想问的事。"""
+def _fmt_num(v):
+    """指标数值的短格式: 去掉浮点尾巴, 大数加千分位, 小数最多留 4 位。"""
+    if not isinstance(v, (int, float)):
+        return str(v)
+    if float(v) == int(v):
+        return f"{int(v):,}" if abs(v) >= 1e6 else str(int(v))
+    a = abs(v)
+    if a >= 1e4:
+        return f"{v:,.2f}"
+    if a >= 1:
+        return f"{v:.4f}".rstrip("0").rstrip(".")
+    return f"{v:.6f}".rstrip("0").rstrip(".")
+
+
+def format_market(market):
+    """市场数据(Rdata/market_sdk 的 usable 指标) -> 一段文本。空就返回空串。"""
+    if not market:
+        return ""
+    lines = ["【市场数据】"]
+    as_of = ""
+    for key in sorted(market):
+        m = market.get(key) or {}
+        name = m.get("name") or key
+        s = f"- {name}: {_fmt_num(m.get('value'))}{m.get('unit') or ''}"
+        cp = m.get("change_pct")
+        if isinstance(cp, (int, float)):
+            s += f"（较前值 {cp:+.2f}%）"
+        if m.get("as_of"):
+            s += f"［截止 {m['as_of']}］"
+            if not as_of:
+                as_of = m["as_of"]
+        lines.append(s)
+    if as_of:
+        lines.append(f"（指标数据截止 {as_of}）")
+    return "\n".join(lines)
+
+
+def build_state(report_text, signal_text, market=None):
+    """【报告原话】+【市场数据】+【待评估】。少了前半段, overreach 判的不是我们想问的事。
+
+    market 是 market_sdk 抓到的可用指标快照, 原样全量喂进去: 判「是否超出原话」和
+    「下一交易日方向」都要有市场参照, 否则模型只能在文字里猜。
+    """
     report = (report_text or "").strip()[:REPORT_LIMIT]
-    return f"【报告原话】\n{report}\n\n【待评估】\n{(signal_text or '').strip()}"
+    parts = [f"【报告原话】\n{report}"]
+    mk = format_market(market)
+    if mk:
+        parts.append(mk)
+    parts.append(f"【待评估】\n{(signal_text or '').strip()}")
+    return "\n\n".join(parts)
 
 
-def build_request(report_text, signal_text):
+def build_request(report_text, signal_text, market=None):
     return {"model": MODEL,
-            "state": build_state(report_text, signal_text),
+            "state": build_state(report_text, signal_text, market),
             "questions": QUESTIONS}
 
 
@@ -129,12 +175,12 @@ def annotate(response, cfg=None):
     return out
 
 
-def evaluate(report_text, signal_text, cfg=None, key=None, timeout=60):
+def evaluate(report_text, signal_text, cfg=None, key=None, timeout=60, market=None):
     """评估一段信号 -> 归档用的 dict。任何失败都变成 status=unavailable, 绝不抛。"""
     # None = 没给, 去磁盘/环境变量找; "" = 明确不用 key(离线用例靠这个, 免得误连网络)
     if key is None:
         key = load_key(cfg)
-    body = build_request(report_text, signal_text)
+    body = build_request(report_text, signal_text, market)
     base = {"schema": SCHEMA, "status": "ok", "request": body,
             "response": None, "response_sha256": "", "annotations": [], "error": ""}
     if not key:
@@ -174,9 +220,9 @@ PREDICTION_LABELS = {"up": "上涨", "flat": "横盘", "down": "下跌",
                      "small": "1%以内", "medium": "1%到2%", "large": "超过2%"}
 
 
-def build_prediction_request(report_text, model_md):
+def build_prediction_request(report_text, model_md, market=None):
     return {"model": MODEL,
-            "state": build_state(report_text, model_md),
+            "state": build_state(report_text, model_md, market),
             "questions": PREDICTION_QUESTIONS}
 
 
@@ -196,11 +242,12 @@ def annotate_prediction(response):
     return out
 
 
-def evaluate_prediction(report_text, model_md, cfg=None, key=None, timeout=60):
+def evaluate_prediction(report_text, model_md, cfg=None, key=None, timeout=60,
+                        market=None):
     """模型预测 -> 归档里的一项。失败一律 status=unavailable, 绝不抛。"""
     if key is None:
         key = load_key(cfg)
-    body = build_prediction_request(report_text, model_md)
+    body = build_prediction_request(report_text, model_md, market)
     base = {"schema": SCHEMA, "status": "ok", "request": body,
             "response": None, "response_sha256": "", "annotations": [], "error": ""}
     if not key:
@@ -224,17 +271,20 @@ def evaluate_prediction(report_text, model_md, cfg=None, key=None, timeout=60):
 
 
 def build_archive(date, signal_md, model_md, report_text, cfg=None, key=None,
-                  timeout=60):
+                  timeout=60, market=None):
     """两份信号各评估一次 + 一项模型预测, 合成一个归档 dict(不写盘)。
 
     `prediction` 是后加的一项(与 targets 平级), 老版本只有 targets 时读它得 None,
     所以是加字段不升 schema。
+    market 是市场数据快照; 有就全量喂进每次请求的 state, 没有就只喂文字。
     """
     return {"schema": SCHEMA, "date": date, "targets": {
-        "signal": evaluate(report_text, signal_md, cfg=cfg, key=key, timeout=timeout),
-        "model": evaluate(report_text, model_md, cfg=cfg, key=key, timeout=timeout),
+        "signal": evaluate(report_text, signal_md, cfg=cfg, key=key,
+                           timeout=timeout, market=market),
+        "model": evaluate(report_text, model_md, cfg=cfg, key=key,
+                          timeout=timeout, market=market),
     }, "prediction": evaluate_prediction(report_text, model_md, cfg=cfg, key=key,
-                                         timeout=timeout)}
+                                         timeout=timeout, market=market)}
 
 
 def write_archive(date, archive):

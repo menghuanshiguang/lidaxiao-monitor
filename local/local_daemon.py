@@ -914,6 +914,25 @@ def _publish_signal(args, daily, tag="cloud"):
         log(f"⚠️ 建议生成/发布失败 (已忽略): {type(e).__name__}: {e}")
 
 
+#: 本次 run 抓到的市场快照 (Rdata/market_sdk 的 usable 指标)。模型信号先跑并填,
+#: jev 直接复用 —— 同一 run 里没必要抓两遍, 也保证两边看到的是同一份数。
+_MARKET_CACHE = None
+
+
+def _market_for_jev():
+    """jev 要的市场快照: 优先用模型信号抓到的; 没有就自己抓一次(抓不到给空)。"""
+    global _MARKET_CACHE
+    if _MARKET_CACHE is not None:
+        return _MARKET_CACHE
+    try:
+        from lidaxiao.report import model_signal as mg
+        _MARKET_CACHE = mg.load_market() or {}
+    except Exception as e:
+        log(f"⚠️ jev: 市场数据不可用 ({type(e).__name__}: {e}), 只喂报告与信号")
+        _MARKET_CACHE = {}
+    return _MARKET_CACHE
+
+
 def _publish_model_signal(args, daily, tag="cloud"):
     """生成/发布当日模型信号 (docs/signal/<date>.model.*)。异常一律吞掉。
 
@@ -939,6 +958,8 @@ def _publish_model_signal(args, daily, tag="cloud"):
         if not market:
             log("模型信号: 没有可用的市场指标, 跳过生成")
             return
+        global _MARKET_CACHE
+        _MARKET_CACHE = market
         sig, dropped = mg.generate(
             date, text, market, cfg=load_config(getattr(args, "config", None)),
             api_key=load_llm_key())
@@ -963,6 +984,19 @@ def _publish_model_signal(args, daily, tag="cloud"):
             log("✅ 模型信号已提交并推送")
     except Exception as e:
         log(f"⚠️ 模型信号生成/发布失败 (已忽略): {type(e).__name__}: {e}")
+
+
+def _report_for_jev(date):
+    """当日报告正文: 优先滚动版 docs/reports/latest.md。
+
+    报告一更新它立刻跟着变, 所以每次评估读到的都是最新那份; 但它也可能是隔夜的,
+    头部日期对不上就退回按日期命名的文件, 免得把昨天的报告当成今天的喂给 jev。
+    """
+    from lidaxiao.textutil import read_text
+    latest = read_text(os.path.join(WORKDIR, "docs", "reports", "latest.md"), "")
+    if latest.strip() and date in latest[:400]:
+        return latest
+    return read_text(os.path.join(WORKDIR, "docs", "reports", f"{date}.md"), "")
 
 
 def _publish_jev(args, daily, tag="cloud"):
@@ -993,14 +1027,18 @@ def _publish_jev(args, daily, tag="cloud"):
             log("jev: 本 run 没有发布日报, 不评估")
             return
         date = dates[-1]
-        report = read_text(os.path.join(WORKDIR, "docs", "reports", f"{date}.md"), "")
+        # 喂当日最新一份报告: docs/reports/latest.md 是滚动版, 报告一更新它就跟着变。
+        report = _report_for_jev(date)
         sig = read_text(os.path.join(WORKDIR, "docs", "signal", f"{date}.md"), "")
         model = read_text(os.path.join(WORKDIR, "docs", "signal", f"{date}.model.md"), "")
         if not report.strip() or not (sig.strip() or model.strip()):
             log("jev: 缺报告或信号正文, 跳过")
             return
-        arch = J.build_archive(date, sig, model, report, cfg=cfg)
+        market = _market_for_jev()
+        arch = J.build_archive(date, sig, model, report, cfg=cfg, market=market)
         path = J.write_archive(date, arch)
+        log(f"🧪 jev 输入: 报告 {len(report)} 字 / 市场指标 {len(market)} 个 / "
+            f"信号 {len(sig)}+{len(model)} 字")
         for name, t in arch["targets"].items():
             log(f"🧪 jev[{name}]: status={t['status']} 标注={t['annotations'] or '无'} "
                 f"{('错误=' + t['error']) if t['error'] else ''}")

@@ -91,12 +91,18 @@ def load_market():
         return {}
     import tempfile
     tmp = tempfile.mkdtemp(prefix="market_")
+    # market_sdk 除了 cache_dir 还会在 cwd 下落一份 .cache/, 所以整个抓取过程都把
+    # cwd 挪到临时目录: 仓库里一个中间文件都不留(以前会攒出 68KB 的 .cache/)。
+    old_cwd = os.getcwd()
     try:
+        os.chdir(tmp)
         snap = fetch_snapshot({"cache_dir": tmp, "output_dir": tmp, "timeout": 8},
                               use_cache=True, enhanced=True)
     except Exception as e:
         log(f"⚠️ 模型信号: 抓市场数据失败 {type(e).__name__}: {e}")
         return {}
+    finally:
+        os.chdir(old_cwd)
     market = usable_market(snap)
     log(f"📊 模型信号: 可用市场指标 {len(market)} 个")
     return market
