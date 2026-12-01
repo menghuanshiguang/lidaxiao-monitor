@@ -806,9 +806,17 @@ def _publish_jev(args, daily, tag="cloud"):
         from lidaxiao.report import jev as J
         from lidaxiao.textutil import read_text
 
+        # jev 模块的 WORKDIR 是导入时固定的: 不跟着 daemon 走就会读写真实仓库
+        # (单测把 daemon 指向临时目录时, 它照样会去真仓库找 key 并往真目录写归档)。
+        J.WORKDIR = WORKDIR
         cfg = load_config(getattr(args, "config", None))
         if not ((cfg.get("jev") or {}).get("enabled", True)):
             log("jev: config 里已关闭, 跳过")
+            return
+        # 没配 key 是部署状态, 不是质检结果: 每跑一次堆一份 unavailable 归档没有意义。
+        # 有 key 但调用失败才归档 —— 那才是"这次没评成", 要留证。
+        if not J.load_key(cfg):
+            log("jev: 没有 key (JEV_TOKEN 或 .creds/jev_token), 跳过")
             return
         dates = sorted({f[:-3] for f in daily or []})
         if not dates:
