@@ -177,5 +177,20 @@ chk("latest.json 缺失时不会凭空造一个",
     not os.path.exists(os.path.join(LD.WORKDIR, "docs", "signal", "latest.json")))
 
 LD.WORKDIR = ORIG_WORKDIR
+# ⑪ 归档层: relation 必须带 scope, 低置信度不做方向比较(issue #3 最后一条)
+env(pred="down", conf=0.44, advice="- 结论: **看多** / 持有（强度 1）")
+_b, _d = LD._prediction_payload(DATE, "- 结论: **看多** / 持有（强度 1）")
+chk("relation 标了建议的 scope", (_d["relation"] or {}).get("advice_scope") == "long_term_stance", _d)
+chk("relation 标了预测的 scope",
+    (_d["relation"] or {}).get("prediction_scope") == "next_trading_day", _d)
+chk("置信度够时仍判方向相反", (_d["relation"] or {}).get("type") == "opposite", _d["relation"])
+
+env(pred="down", conf=0.05, advice="- 结论: **看多** / 持有（强度 1）")
+_b, _d = LD._prediction_payload(DATE, "- 结论: **看多** / 持有（强度 1）")
+chk("置信度不足时改判 weak", (_d["relation"] or {}).get("type") == "weak", _d["relation"])
+chk("正文写明不作方向比较", "不作方向比较" in _b and "方向相反" not in _b, _b)
+chk("正文写出置信度数值", "0.05" in _b, _b)
+chk("口径行写了时间尺度不同", "下一交易日" in _b and "长线立场" in _b, _b)
+
 print(f"\n{OK} passed, {FAIL} failed")
 raise SystemExit(1 if FAIL else 0)

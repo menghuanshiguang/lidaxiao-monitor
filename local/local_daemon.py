@@ -723,6 +723,8 @@ def publish_reports(args, tag="local") -> bool:
 
 
 #: 模型预测节的标题。重跑要能覆盖, 不能叠第二份。
+REL_MIN_CONF = 0.30  # 预测置信度低于此值就不做方向比较
+
 PREDICT_HEADING = "## 模型预测"
 
 
@@ -839,28 +841,37 @@ def _prediction_payload(date, advice_text=""):
 
     adv = _advice_direction(advice_text)
     _ADV_LABEL = {"多": "看多", "空": "看空", "中": "中性"}
-    relation = {}
+    # 两条线的口径本来就不同: 建议=对本人原话的归纳(长线立场, 可多日有效);
+    # 预测=模型对**下一交易日**上证方向的判断。归档里把这层 scope 写清楚,
+    # 免得读的人把"相反"当成真冲突。
+    SCOPE = {"advice": "long_term_stance", "prediction": "next_trading_day"}
+    conf = (labels.get("prediction") or {}).get("confidence")
+    relation = {"advice_scope": SCOPE["advice"],
+                "prediction_scope": SCOPE["prediction"],
+                "confidence": conf}
     if adv and pred_dir:
         pred_label = {"多": "上涨", "空": "下跌", "中": "横盘"}[pred_dir]
-        if adv == pred_dir:
+        if isinstance(conf, (int, float)) and conf < REL_MIN_CONF:
+            rel, rel_label = "weak", "置信度不足"
+            lines.append(f"- 与上方操作建议: 预测置信度 {conf:.2f} 低于 {REL_MIN_CONF:.2f}, "
+                         f"不作方向比较（建议 {_ADV_LABEL[adv]} / 预测 {pred_label}）")
+        elif adv == pred_dir:
             rel, rel_label = "consistent", "方向一致"
+            lines.append(f"- 与上方操作建议: 方向一致（建议 {_ADV_LABEL[adv]} / 预测 {pred_label}）")
         elif "中" in (adv, pred_dir):
             rel, rel_label = "neutral", "不构成冲突"
-        else:
-            rel, rel_label = "opposite", "方向相反"
-        if rel == "consistent":
-            lines.append(f"- 与上方操作建议: 方向一致（建议 {_ADV_LABEL[adv]} / 预测 {pred_label}）")
-        elif rel == "neutral":
             lines.append(f"- 与上方操作建议: 不构成冲突（建议 {_ADV_LABEL[adv]} / 预测 {pred_label}，"
                          f"一方为中性）")
         else:
+            rel, rel_label = "opposite", "方向相反"
             lines.append(f"- ⚠️ 与上方操作建议: **方向相反**（建议 {_ADV_LABEL[adv]} / "
-                         f"预测 {pred_label}）—— 两边口径不同, 并列展示, 不互相改写")
-        relation = {"type": rel, "label": rel_label,
-                    "advice": _ADV_LABEL[adv], "prediction": pred_label}
+                         f"预测 {pred_label}）—— 口径不同(建议=长线立场, 预测=下一交易日), "
+                         f"并列展示, 不互相改写")
+        relation.update({"type": rel, "label": rel_label,
+                         "advice": _ADV_LABEL[adv], "prediction": pred_label})
 
-    lines.append("- 口径: 操作建议=对本人当日原话的归纳; 模型预测=模型独立判断下一交易日上证方向, "
-                 "两者可以不一致")
+    lines.append("- 口径: 操作建议=对本人当日原话的归纳(长线立场, 可多日有效); "
+                 "模型预测=模型独立判断**下一交易日**上证方向; 两者时间尺度不同, 可以不一致")
     lines.append("")
     DISCLAIMER = "以上为模型对下一交易日的判断, 与操作建议并列展示, 不构成投资建议"
     lines.append(DISCLAIMER)

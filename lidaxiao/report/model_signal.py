@@ -23,9 +23,9 @@ import os
 import re
 
 from lidaxiao.common import WORKDIR
-from lidaxiao.report.signal import (CLOSE_TIME, MIN_QUOTE, _raw_citations,
+from lidaxiao.report.signal import (CLOSE_TIME, _raw_citations, quote_ok,
                                     report_sections)
-from lidaxiao.textutil import log, norm_text, read_text, write_text
+from lidaxiao.textutil import log, write_text
 
 DISCLAIMER = "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
 
@@ -42,6 +42,10 @@ FIELDS = ("date", "as_of", "stance", "action", "strength", "horizon",
 
 #: 市场指标在提示词与 JSON 里的上限: 全表 54 个塞进去只会稀释重点, 而且慢。
 MARKET_LIMIT = 24
+
+#: 送进提示词的日报正文上限。历史日报最大 23819 字、中位 6374 字, 而结论/建议
+#: 通常在后半截 —— 和 JEV 的 REPORT_LIMIT 对齐到 30000, 免得模型"看不到结论就给结论"。
+REPORT_LIMIT = 30000
 
 NUM_RE = re.compile(r"\d+(?:\.\d+)?")
 
@@ -68,9 +72,19 @@ def usable_market(snapshot):
             continue
         if getattr(ind, "value", None) is None:
             continue
+        try:
+            val = float(ind.value)
+        except (TypeError, ValueError):
+            # 严格口径: 读不出数的指标就是不可用, 跳过并留痕, 不许让它悄悄变成 0
+            log(f"⏭️ 模型信号: 指标 {key} 的 value 不是数字 ({ind.value!r}), 跳过")
+            continue
         out[key] = {"key": key,
                     "name": getattr(ind, "name", "") or key,
-                    "value": float(ind.value),
+                    # 抹掉浮点运算尾巴(3653.2212499999996 -> 3653.2212), 但保留原始精度:
+                    # 提示词、文件、校验看的是同一个数, 模型照抄就能过"完全相等"。
+                    # 注意**不能**图省事四舍五入到 2 位 —— 1.584 写成 1.58 就是编造,
+                    # 这条是验收员钉死的口径。
+                    "value": round(val, 4),
                     "unit": getattr(ind, "unit", "") or "",
                     "change_pct": getattr(ind, "change_pct", None),
                     "quality": getattr(ind, "quality", "") or "",
@@ -83,6 +97,9 @@ def load_market():
     """现抓一份市场快照并只取可用项; 拿不到就返回 {} (上层据此不生成)。
 
     缓存与输出目录都指到临时目录: 这是 lidaxiao 的仓库, 不许被 Rdata 的中间文件弄脏。
+
+    **只可在单线程里调用**: market_sdk 不收工作目录参数, 只能用进程级 os.chdir
+    把它引开; 若同进程内有别的线程同时在读写相对路径, 会被短暂带偏。
     """
     try:
         from market_sdk import fetch_snapshot
@@ -172,6 +189,11 @@ def _verify_point(p, market, allowed, dropped):
             "note": note}
 
 
+def norm_text_free(q):
+    """引用原样保留(只收尾空白): 归一化只用于比对, 不用于显示。"""
+    return str(q or "").strip()
+
+
 def build_model_signal(date, report_text, market, payload=None, dropped=None):
     """-> 固定 schema 的模型信号 dict; 无报告或无可用指标 -> None(不写任何文件)。"""
     dropped = dropped if dropped is not None else []
@@ -221,7 +243,6 @@ def build_model_signal(date, report_text, market, payload=None, dropped=None):
         key_points.append(text)
 
     cites = []
-    from lidaxiao.report.signal import quote_ok
     for c in payload.get("citations") or []:
         if not isinstance(c, dict):
             continue
@@ -236,12 +257,25 @@ def build_model_signal(date, report_text, market, payload=None, dropped=None):
     return {k: base[k] for k in FIELDS}
 
 
-def norm_text_free(q):
-    """引用原样保留(只收尾空白): 归一化只用于比对, 不用于显示。"""
-    return str(q or "").strip()
-
-
 # ---------------------------------------------------------------- 渲染
+def _fmt_num(v):
+    """去浮点尾巴但不改精度: 3653.0 -> 3653, 3653.2212499999996 -> 3653.2212, 1.584 -> 1.584。
+
+    必须是"看得见的数 == 存下的数", 否则模型照抄显示值会被判成四舍五入。
+    """
+    if isinstance(v, bool):
+        return str(v)
+    if isinstance(v, int):
+        return str(v)
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    if f == int(f):
+        return str(int(f))
+    return f"{f:.4f}".rstrip("0").rstrip(".")
+
+
 def render_md(sig):
     st = {"ok": "正常", "degraded": "降级(模型不可用, 仅原话)"}[sig["status"]]
     out = [f"# 🧭 模型信号 {sig['date']}", "",
@@ -257,14 +291,19 @@ def render_md(sig):
         for r in sig["market"]:
             age = "" if r["age_days"] is None else f" 距 {int(r['age_days'])} 天"
             asof = f" as_of={r['as_of']}" if r["as_of"] else ""
-            out.append(f"- {r['name']}（{r['key']}）{r['value']} {r['unit']}"
+            out.append(f"- {r['name']}（{r['key']}）{_fmt_num(r['value'])} {r['unit']}"
                        f" ｜ {r['quality']}{asof}{age}")
+        shown = len(sig["market"])
+        total = sig["coverage"]["usable_indicators"]
+        if total > shown:
+            out.append(f"- （此处仅列按 key 排序的前 {shown} 个，共 {total} 个可用指标；"
+                       f"完整表见 {sig['date']}.model.json）")
         out.append("")
     if sig["points"]:
         out += ["## 点位", ""]
         for p in sig["points"]:
             note = f" —— {p['note']}" if p["note"] else ""
-            out.append(f"- {p['asset']} {p['value']} {p['unit']}"
+            out.append(f"- {p['asset']} {_fmt_num(p['value'])} {p['unit']}"
                        f"（{p['indicator']}）{note}")
         out.append("")
     if sig["key_points"]:
@@ -310,6 +349,10 @@ SYSTEM = (
 USER_TMPL = """当日报告:
 {report}
 
+两点必须照做:
+- points 里的 value 必须**等于上表中该 indicator 的值**, 上面示例里的 0.0 只是占位, 不许照抄;
+- key_points(结论文字)里的数字只能来自上面的报告原话, 表格里的市场数字一个也不许写进结论。
+
 可用章节 id: {ids}
 
 可用市场指标（只有这些数允许出现; 其余一概不许写）:
@@ -318,15 +361,15 @@ USER_TMPL = """当日报告:
 输出 JSON, 字段与取值固定:
 {{"stance":"看多|看空|中性|警示","action":"买入|加仓|持有|观望|减仓|卖出",
 "strength":1,"horizon":"短线|中线|长线",
-"points":[{{"asset":"上证","indicator":"a_shanghai","value":3651.21,"note":"不超过一句"}}],
-"key_points":["结论, 不超过 5 条, 数字只能来自上表"],
+"points":[{{"asset":"上证","indicator":"a_shanghai","value":0.0,"note":"不超过一句"}}],
+"key_points":["结论, 不超过 5 条, 数字只能来自报告原话(不许用上表的市场数字)"],
 "citations":[{{"text":"报告里的原话片段","video":"上列 id 之一","time":"09:35"}}]}}
 """
 
 
 def _table(market):
     rows = sorted(market.values(), key=lambda r: r["key"])[:MARKET_LIMIT]
-    return "\n".join(f"- {r['key']} | {r['name']} | {r['value']} {r['unit']}"
+    return "\n".join(f"- {r['key']} | {r['name']} | {_fmt_num(r['value'])} {r['unit']}"
                      f" | quality={r['quality']} | as_of={r['as_of'] or '-'}"
                      for r in rows)
 
@@ -347,7 +390,11 @@ def _parse_json(text):
 def ask_llm(cfg, api_key, report_text, sections, market):
     from lidaxiao.analyze.llm import call_llm
     ids = ", ".join(s["key"] for s in sections) or "(无)"
-    user = USER_TMPL.format(report=report_text[:8000], ids=ids, table=_table(market))
+    if len(report_text) > REPORT_LIMIT:
+        log(f"⚠️ 模型信号: 日报 {len(report_text)} 字, 超过 {REPORT_LIMIT} 字被截断 "
+            "(结论若在后半截会丢失, 该信号按 degraded 看待)")
+    user = USER_TMPL.format(report=report_text[:REPORT_LIMIT], ids=ids,
+                            table=_table(market))
     try:
         raw = call_llm(cfg, api_key, SYSTEM, user)
     except Exception as e:

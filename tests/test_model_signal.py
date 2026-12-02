@@ -191,5 +191,58 @@ chk("status=degraded", sig_d["status"] == "degraded", sig_d["status"])
 chk("降级不放结论", sig_d["key_points"] == [] and sig_d["points"] == [])
 chk("降级仍保留市场输入", len(sig_d["market"]) == 2)
 
+
+print("\n⑪ issue #3 的修复项")
+chk("USER_TMPL 的 key_points 只认报告原话", "数字只能来自报告原话" in M.USER_TMPL)
+chk("USER_TMPL 不再把市场表当结论数字来源", "数字只能来自上表" not in M.USER_TMPL)
+chk("points 示例换成占位 0.0", '"value":0.0' in M.USER_TMPL and "3651.21" not in M.USER_TMPL)
+chk("示例占位有明说'不许照抄'", "不许照抄" in M.USER_TMPL)
+chk("REPORT_LIMIT 与 JEV 对齐到 30000", M.REPORT_LIMIT == 30000, M.REPORT_LIMIT)
+
+# 超长日报: 送进提示词的必须被截断, 且要留一条告警
+import lidaxiao.analyze.llm as LLM  # noqa: E402
+
+captured, logs = {}, []
+_orig_call, _orig_log = LLM.call_llm, M.log
+
+
+def _fake_call(cfg, key, system, user):
+    captured["user"] = user
+    return ('{"stance":"中性","action":"观望","strength":1,"horizon":"短线",'
+            '"points":[],"key_points":[],"citations":[]}')
+
+
+LLM.call_llm = _fake_call
+M.log = lambda m: logs.append(str(m))
+LONG = REPORT + ("补充说明" * 9000) + "尾巴标记XYZ"
+M.ask_llm({"provider": "x"}, "k", LONG, M.report_sections(LONG), MKT)
+M.log = _orig_log
+LLM.call_llm = _orig_call
+chk("超长日报推进提示词前被截断", "尾巴标记XYZ" not in captured.get("user", ""),
+    len(captured.get("user", "")))
+chk("截断时留了告警", any("超过 30000" in x for x in logs), logs[:3])
+
+# 市场指标多于展示上限 -> md 必须说明只列了一部分
+many = {f"k{i:02d}": Ind(f"k{i:02d}", f"指标{i}", 100.0 + i, True, unit="点")
+        for i in range(30)}
+sig_many, _ = M.generate(DATE, REPORT, M.usable_market(Snap(many)), payload={
+    "stance": "中性", "action": "观望", "strength": 1, "horizon": "短线",
+    "points": [], "key_points": [], "citations": []}, use_llm=False)
+md_many = M.render_md(sig_many)
+chk("md 标注了只列前 N 个", "仅列" in md_many and "共 30 个" in md_many, md_many[:400])
+chk("md 指向完整表", "model.json" in md_many)
+
+# 非数字指标不许让整批抓取炸掉
+bad = M.usable_market(Snap({"a_shanghai": Ind("a_shanghai", "上证", 3651.21, True),
+                            "weird": Ind("weird", "怪指标", "n/a", True)}))
+chk("非数字 value 被跳过而不是抛异常", "weird" not in bad and "a_shanghai" in bad, list(bad))
+
+# 数字格式: 看得见的数 == 存下的数
+chk("整数不带 .0", M._fmt_num(1429.0) == "1429", M._fmt_num(1429.0))
+chk("浮点噪声被抹掉", M._fmt_num(3653.2212499999996) == "3653.2212",
+    M._fmt_num(3653.2212499999996))
+chk("真实三位小数原样保留", M._fmt_num(1.584) == "1.584", M._fmt_num(1.584))
+chk("quote_ok 在模块顶部导入", callable(getattr(M, "quote_ok", None)))
+
 print(f"\n{OK} passed, {FAIL} failed")
 raise SystemExit(1 if FAIL else 0)
