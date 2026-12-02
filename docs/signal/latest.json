@@ -1,72 +1,46 @@
 {
-  "date": "2026-12-01",
-  "as_of": "2026-12-01 15:00",
-  "stance": "看多",
-  "action": "持有",
+  "date": "2026-12-02",
+  "as_of": "2026-12-02 15:00",
+  "stance": "中性",
+  "action": "观望",
   "strength": 1,
   "horizon": "长线",
-  "assets": [
-    "A股"
-  ],
+  "assets": [],
   "levels": [],
   "key_points": [
-    "视频4将行情定性为“牛市是一个波澜壮阔的”，并称“全部外资空翻多”。",
-    "视频4同时提示消息公布后踏空者“往上追”的风险。",
-    "视频5把价值投资界定为“一块钱的东西跌到五毛钱的时候，这个叫价值投资”，并警示高价追买会“腰斩腰斩再腰斩”。",
-    "视频3称“曙光已经出现”，但随后表示“还不敢放炮”。",
-    "报告各节操作含义均为不适用，且无数值点位依据。"
+    "两期视频均为巴菲特价值观/投教分享，报告明确无市场判断。",
+    "视频1强调巴菲特无偿布道、节俭与99%财富回馈社会、0.5%留给子女，属人物评价。",
+    "视频2提出“15个条件”作为粉丝与价值投资者筛选门槛，未涉及指数、板块或买卖方向。",
+    "片尾为荐书《李大霄投资战略》与风险声明，无顶底/牛熊等行情隐喻。",
+    "操作含义：报告标注动作/仓位/触发均为不适用。"
   ],
   "citations": [
     {
-      "text": "牛市是一个波澜壮阔的",
-      "video": "BV1nF1vzFE5H",
-      "time": "17:32"
+      "text": "属价值观分享，无市场判断。",
+      "video": "BV1mz1CzeEt6",
+      "time": "15:46"
     },
     {
-      "text": "一块钱的东西跌到五毛钱的时候，这个叫价值投资",
-      "video": "BV1PD1ezKEVh",
-      "time": "17:41"
+      "text": "巴菲特是全球价值投资者的布道者",
+      "video": "BV1mz1CzeEt6",
+      "time": "15:46"
+    },
+    {
+      "text": "全篇无指数点位、无多空结论",
+      "video": "BV1Tr1CzPEsZ",
+      "time": "16:06"
+    },
+    {
+      "text": "提出\"15个条件\"作为筛选自身粉丝的门槛",
+      "video": "BV1Tr1CzPEsZ",
+      "time": "16:06"
     }
   ],
-  "change": "维持",
+  "change": "转向",
   "coverage": {
-    "videos": 5,
+    "videos": 2,
     "weibo": 0
   },
   "status": "ok",
-  "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议",
-  "prediction": {
-    "date": "2026-12-01",
-    "generated_at": "2026-12-02 08:22",
-    "source": "jev",
-    "status": "ok",
-    "error": "",
-    "direction": {
-      "choice": "flat",
-      "label": "横盘",
-      "confidence": 0.37
-    },
-    "magnitude": {
-      "choice": "small",
-      "label": "1%以内",
-      "confidence": 0.58
-    },
-    "model_signal_summary": "**中性** / 观望（强度 2，中线）",
-    "points": [
-      "上证 3653.22 点",
-      "沪深300 4082.27 点",
-      "沪深300 1.34"
-    ],
-    "advice_direction": "看多",
-    "relation": {
-      "advice_scope": "long_term_stance",
-      "prediction_scope": "next_trading_day",
-      "confidence": 0.37,
-      "type": "neutral",
-      "label": "不构成冲突",
-      "advice": "看多",
-      "prediction": "横盘"
-    },
-    "disclaimer": "以上为模型对下一交易日的判断, 与操作建议并列展示, 不构成投资建议"
-  }
+  "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议"
 }
