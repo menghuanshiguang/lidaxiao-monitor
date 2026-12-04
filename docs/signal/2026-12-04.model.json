@@ -1,17 +1,17 @@
 {
   "date": "2026-12-04",
   "as_of": "2026-12-04 15:00",
-  "stance": "中性",
+  "stance": "警示",
   "action": "观望",
-  "strength": 1,
+  "strength": 3,
   "horizon": "短线",
   "market": [
     {
       "key": "a_chinext",
       "name": "创业板指",
-      "value": 2354.089,
+      "value": 2354.09,
       "unit": "点",
-      "change_pct": -4.4803299322460415,
+      "change_pct": -4.48,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -39,9 +39,9 @@
     {
       "key": "a_hs300",
       "name": "沪深300",
-      "value": 4005.7906,
+      "value": 4005.79,
       "unit": "点",
-      "change_pct": -1.333546867271651,
+      "change_pct": -1.33,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -49,9 +49,9 @@
     {
       "key": "a_kc50",
       "name": "科创50",
-      "value": 1361.0818,
+      "value": 1361.08,
       "unit": "点",
-      "change_pct": -1.599157665337958,
+      "change_pct": -1.6,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -59,7 +59,7 @@
     {
       "key": "a_market_amount",
       "name": "两市成交额",
-      "value": 2023260681196.225,
+      "value": 2023260682391.95,
       "unit": "元",
       "change_pct": null,
       "quality": "high",
@@ -79,9 +79,9 @@
     {
       "key": "a_shanghai",
       "name": "上证指数",
-      "value": 3618.6895,
+      "value": 3618.69,
       "unit": "点",
-      "change_pct": -1.237230765082331,
+      "change_pct": -1.24,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -91,7 +91,7 @@
       "name": "深证成指",
       "value": 10701.06,
       "unit": "点",
-      "change_pct": -3.0279820835210636,
+      "change_pct": -3.03,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -109,47 +109,47 @@
     {
       "key": "brent",
       "name": "布伦特原油",
-      "value": 91.5125,
+      "value": 91.22,
       "unit": "美元/桶",
-      "change_pct": -1.52,
-      "quality": "medium",
+      "change_pct": -1.85,
+      "quality": "high",
       "as_of": "",
       "age_days": 0.0
     },
     {
       "key": "cn10y",
       "name": "中国10年期国债收益率",
-      "value": 1.5578,
+      "value": 1.558,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-03",
-      "age_days": 1.0
+      "as_of": "2026-12-04",
+      "age_days": 0.0
     },
     {
       "key": "cn2y",
       "name": "中国2年期国债收益率",
-      "value": 1.1723,
+      "value": 1.168,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-03",
-      "age_days": 1.0
+      "as_of": "2026-12-04",
+      "age_days": 0.0
     },
     {
       "key": "cn_yield_spread",
       "name": "中国10Y-2Y期限利差",
-      "value": 0.3855,
+      "value": 0.39,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-03",
-      "age_days": 1.0
+      "as_of": "2026-12-04",
+      "age_days": 0.0
     },
     {
       "key": "cnh",
       "name": "离岸人民币USD/CNH",
-      "value": 6.6703,
+      "value": 6.6653,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -159,9 +159,9 @@
     {
       "key": "copper",
       "name": "铜价",
-      "value": 12132.2575,
+      "value": 12369.2075,
       "unit": "美元",
-      "change_pct": -2.34,
+      "change_pct": 0.16,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -169,9 +169,9 @@
     {
       "key": "dollar_index",
       "name": "美元指数",
-      "value": 105.113,
+      "value": 104.8588,
       "unit": "点",
-      "change_pct": 0.6849315068493178,
+      "change_pct": 0.4253280965609729,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -179,9 +179,9 @@
     {
       "key": "gold",
       "name": "黄金",
-      "value": 3669.24,
+      "value": 3790.202,
       "unit": "美元/盎司",
-      "change_pct": -2.68,
+      "change_pct": 0.47,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -209,7 +209,7 @@
     {
       "key": "hs300_pe",
       "name": "沪深300市盈率",
-      "value": 12.79,
+      "value": 12.71,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -219,7 +219,7 @@
     {
       "key": "hs300_pe_percentile_10y",
       "name": "沪深300 PE 10年分位",
-      "value": 55.5556,
+      "value": 53.6398,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
@@ -251,47 +251,47 @@
     {
       "asset": "上证",
       "indicator": "a_shanghai",
-      "value": 3618.6895,
+      "value": 3618.69,
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "报告未给出量化判断，仅列示指数点位供观察。"
+      "note": "上证指数点位作为A股整体位置参照。"
+    },
+    {
+      "asset": "深证",
+      "indicator": "a_shenzhen",
+      "value": 10701.06,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "深证成指点位反映深市位置。"
+    },
+    {
+      "asset": "创业板",
+      "indicator": "a_chinext",
+      "value": 2354.09,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "创业板指点位反映成长风格位置。"
     },
     {
       "asset": "沪深300",
       "indicator": "a_hs300",
-      "value": 4005.7906,
+      "value": 4005.79,
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "报告未给出量化判断，仅列示指数点位供观察。"
-    },
-    {
-      "asset": "创业板指",
-      "indicator": "a_chinext",
-      "value": 2354.089,
-      "unit": "点",
-      "quality": "high",
-      "as_of": "",
-      "note": "报告未给出量化判断，仅列示指数点位供观察。"
+      "note": "沪深300点位对应大盘蓝筹基准。"
     },
     {
       "asset": "两市成交额",
       "indicator": "a_market_amount",
-      "value": 2023260681196.225,
+      "value": 2023260682391.95,
       "unit": "元",
       "quality": "high",
       "as_of": "",
-      "note": "报告未给出量能判断，仅列示成交额供观察。"
-    },
-    {
-      "asset": "上涨家数",
-      "indicator": "a_up_count",
-      "value": 439.0,
-      "unit": "家",
-      "quality": "medium",
-      "as_of": "",
-      "note": "报告未给出涨跌家数判断，仅列示供观察。"
+      "note": "两市成交额用于观察量能是否配合。"
     },
     {
       "asset": "下跌家数",
@@ -300,36 +300,83 @@
       "unit": "家",
       "quality": "medium",
       "as_of": "",
-      "note": "报告未给出涨跌家数判断，仅列示供观察。"
+      "note": "下跌家数反映当日市场广度。"
+    },
+    {
+      "asset": "恒生指数",
+      "indicator": "hsi",
+      "value": 22272.52,
+      "unit": "点",
+      "quality": "medium",
+      "as_of": "",
+      "note": "恒生指数作为港股外部联动参照。"
+    },
+    {
+      "asset": "恒生科技",
+      "indicator": "hstech",
+      "value": 3469.14,
+      "unit": "点",
+      "quality": "medium",
+      "as_of": "",
+      "note": "恒生科技反映科技股情绪联动。"
+    },
+    {
+      "asset": "美元指数",
+      "indicator": "dollar_index",
+      "value": 104.8588,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "美元指数用于观察外部流动性压力。"
+    },
+    {
+      "asset": "中国10Y-2Y期限利差",
+      "indicator": "cn_yield_spread",
+      "value": 0.39,
+      "unit": "%",
+      "quality": "medium",
+      "as_of": "2026-12-04",
+      "note": "期限利差反映利率曲线形态。"
     }
   ],
   "key_points": [
-    "所列视频均为林芝旅行记录，未出现指数点位、涨跌幅或板块标的，无有效财经量化判断。",
-    "片尾红色向上箭头与山峰、峡谷图形并存，呈高位看多与顶部风险冲突，不能作为加仓或减仓依据。",
-    "市场定性为无明确判断，操作上宜观望，等待视频给出点位或量能依据。",
-    "标题‘找牛’仅为双关调侃，正文未展开牛市逻辑，不构成看多信号。"
+    "当日财经判断有限，风险提示集中在《美日韩跳水的原因》：外部走弱与OpenAI第四季度营收未达内部目标、新模型6.2不及预期共振，并提及日本跌0.57%。",
+    "报告提到某标的225.64美元高点后腰斩，并称存在“非常大的一个不稳定的因素”“市场就会爆发风险”，且将风险定性为“输入性的”。",
+    "A股方面报告未给出指数点位与量能数据，按“没量=不是反转”不能判反转，操作上宜以观望等待量能确认。",
+    "片尾多处出现山峰/山峦、高耸经幡塔或彩色球体等高位图形，与牛头、红色向上箭头等看多符号并存，构成高位看多方向冲突。",
+    "《美日韩跳水的原因》操作含义给出3成仓，其他多数视频动作不适用；综合风险警示基调，当前操作提示偏观望。"
   ],
   "citations": [
     {
-      "text": "本期无有效财经量化判断，片尾红色向上箭头与山峰并存仅构成“高位看多”的图形冲突，不能作为加仓或减仓依据。",
+      "text": "225.64美元的时候是高点，之后腰斩",
+      "video": "wb5372458150659032",
+      "time": "17:41"
+    },
+    {
+      "text": "那市场就会爆发风险，但应该是输入性的",
+      "video": "wb5372458150659032",
+      "time": "17:41"
+    },
+    {
+      "text": "市场有巨大风险，投资需谨慎",
+      "video": "wb5372458150659032",
+      "time": "11:21"
+    },
+    {
+      "text": "图3中有巨大红色向上箭头",
       "video": "wb5372439321116874",
       "time": "02:00"
     },
     {
-      "text": "李大霄赴林芝旅行拍vlog，全程以“日照金山”“一帆风顺”等吉祥话与旅拍调侃为主，未见任何指数点位或板块判断，不构成有效财经分析。",
-      "video": "wb5372439760476832",
-      "time": "02:21"
-    },
-    {
-      "text": "无明确判断：本期无点位/涨跌幅/量能等数值依据",
+      "text": "背景多处出现山峰与山脉",
       "video": "wb5372439321116874",
       "time": "02:00"
     }
   ],
   "coverage": {
-    "videos": 0,
-    "weibo": 2,
-    "usable_indicators": 46
+    "videos": 2,
+    "weibo": 7,
+    "usable_indicators": 43
   },
   "status": "ok",
   "disclaimer": "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
