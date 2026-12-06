@@ -1,97 +1,19 @@
 {
-  "date": "2026-12-05",
+  "date": "2026-12-07",
   "as_of": "2026-12-05 15:00",
   "stance": "警示",
   "action": "持有",
   "strength": 1,
   "horizon": "短线",
-  "assets": [
-    "A股"
-  ],
+  "assets": [],
   "levels": [],
-  "key_points": [
-    "多段视频无字幕，仅片尾画面出现牛，报告识别为“牛市”信号，偏看多。",
-    "部分片尾画面同时出现山峰/山峦，报告识别为顶部/高位风险，提示高位风险。",
-    "视频5片尾口语称富时、恒生、恒科（股指期货）是涨的，昨天金龙指数是跌的、跌1%，整体偏谨慎。",
-    "视频6主张研究延长A股交易时间、填补凌晨1点至6点空档并增设夜盘，结论是“晚盘是时候”。",
-    "视频6片尾免责声明提示市场有巨大风险投资需谨慎，操作含义为维持现有仓位，建议不超过3成。"
-  ],
-  "citations": [
-    {
-      "text": "片尾以牛的画面传递牛市/看多信号",
-      "video": "BV1tekazbEEK",
-      "time": "11:31"
-    },
-    {
-      "text": "画面同时出现了“牛（看多）”与“山峰（高位）”",
-      "video": "wb5372728607771787",
-      "time": "11:36"
-    },
-    {
-      "text": "富时和恒生还有恒科（股指期货）是涨的",
-      "video": "wb5372821934182262",
-      "time": "17:47"
-    },
-    {
-      "text": "昨天的这个金龙指数是跌的",
-      "video": "wb5372821934182262",
-      "time": "17:47"
-    },
-    {
-      "text": "主张研究延长交易时间，重点填补凌晨1点至6点的服务空档",
-      "video": "wb5372863251224086",
-      "time": "20:31"
-    },
-    {
-      "text": "市场有巨大风险投资需谨慎",
-      "video": "wb5372863251224086",
-      "time": "20:31"
-    },
-    {
-      "text": "维持现有仓位，建议不超过3成",
-      "video": "wb5372863251224086",
-      "time": "20:31"
-    }
-  ],
+  "key_points": [],
+  "citations": [],
   "change": "维持",
   "coverage": {
-    "videos": 2,
-    "weibo": 4
+    "videos": 0,
+    "weibo": 0
   },
-  "status": "ok",
-  "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议",
-  "prediction": {
-    "date": "2026-12-05",
-    "generated_at": "2026-12-06 03:47",
-    "source": "jev",
-    "status": "ok",
-    "error": "",
-    "direction": {
-      "choice": "flat",
-      "label": "横盘",
-      "confidence": 0.26
-    },
-    "magnitude": {
-      "choice": "medium",
-      "label": "1%到2%",
-      "confidence": 0.25
-    },
-    "model_signal_summary": "**警示** / 观望（强度 3，短线）",
-    "points": [
-      "上证 3618.69 点",
-      "上涨家数 439 家",
-      "下跌家数 4926 家"
-    ],
-    "advice_direction": "看多",
-    "relation": {
-      "advice_scope": "long_term_stance",
-      "prediction_scope": "next_trading_day",
-      "confidence": 0.26,
-      "type": "weak",
-      "label": "置信度不足",
-      "advice": "看多",
-      "prediction": "横盘"
-    },
-    "disclaimer": "以上为模型对下一交易日的判断, 与操作建议并列展示, 不构成投资建议"
-  }
+  "status": "no_content",
+  "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议"
 }
