@@ -1,17 +1,17 @@
 {
   "date": "2026-12-07",
   "as_of": "2026-12-07 15:00",
-  "stance": "看多",
-  "action": "持有",
-  "strength": 1,
-  "horizon": "中线",
+  "stance": "警示",
+  "action": "观望",
+  "strength": 3,
+  "horizon": "短线",
   "market": [
     {
       "key": "a_chinext",
       "name": "创业板指",
-      "value": 2318.94,
+      "value": 2301.0715,
       "unit": "点",
-      "change_pct": -1.49,
+      "change_pct": -2.2520398557743126,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -19,7 +19,7 @@
     {
       "key": "a_down_count",
       "name": "下跌家数",
-      "value": 3725.0,
+      "value": 3753.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -29,7 +29,7 @@
     {
       "key": "a_flat_count",
       "name": "平盘家数",
-      "value": 111.0,
+      "value": 128.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -39,9 +39,9 @@
     {
       "key": "a_hs300",
       "name": "沪深300",
-      "value": 3996.11,
+      "value": 3994.1098,
       "unit": "点",
-      "change_pct": -0.26,
+      "change_pct": -0.29161779575531677,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -49,9 +49,9 @@
     {
       "key": "a_kc50",
       "name": "科创50",
-      "value": 1333.3579,
+      "value": 1328.3686,
       "unit": "点",
-      "change_pct": -2.09,
+      "change_pct": -2.403702461773838,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -59,7 +59,7 @@
     {
       "key": "a_market_amount",
       "name": "两市成交额",
-      "value": 1470720216463.752,
+      "value": 1574319230647.549,
       "unit": "元",
       "change_pct": null,
       "quality": "high",
@@ -69,7 +69,7 @@
     {
       "key": "a_market_volume",
       "name": "两市成交量",
-      "value": 962387209.0,
+      "value": 1035069424.0,
       "unit": "手",
       "change_pct": null,
       "quality": "medium",
@@ -79,9 +79,9 @@
     {
       "key": "a_shanghai",
       "name": "上证指数",
-      "value": 3599.1,
+      "value": 3600.6204,
       "unit": "点",
-      "change_pct": -0.56,
+      "change_pct": -0.49929960822828745,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -89,9 +89,9 @@
     {
       "key": "a_shenzhen",
       "name": "深证成指",
-      "value": 10638.04,
+      "value": 10599.239,
       "unit": "点",
-      "change_pct": -0.59,
+      "change_pct": -0.9515132145787475,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -99,7 +99,7 @@
     {
       "key": "a_up_count",
       "name": "上涨家数",
-      "value": 1550.0,
+      "value": 1505.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -109,9 +109,9 @@
     {
       "key": "brent",
       "name": "布伦特原油",
-      "value": 92.89,
+      "value": 91.947,
       "unit": "美元/桶",
-      "change_pct": 1.38,
+      "change_pct": 0.31,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -119,37 +119,37 @@
     {
       "key": "cn10y",
       "name": "中国10年期国债收益率",
-      "value": 1.558,
+      "value": 1.5484,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-04",
-      "age_days": 3.0
+      "as_of": "2026-12-07",
+      "age_days": 0.0
     },
     {
       "key": "cn2y",
       "name": "中国2年期国债收益率",
-      "value": 1.168,
+      "value": 1.1637,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-04",
-      "age_days": 3.0
+      "as_of": "2026-12-07",
+      "age_days": 0.0
     },
     {
       "key": "cn_yield_spread",
       "name": "中国10Y-2Y期限利差",
-      "value": 0.39,
+      "value": 0.3847,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-04",
-      "age_days": 3.0
+      "as_of": "2026-12-07",
+      "age_days": 0.0
     },
     {
       "key": "cnh",
       "name": "离岸人民币USD/CNH",
-      "value": 6.6668,
+      "value": 6.6662,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -159,9 +159,9 @@
     {
       "key": "copper",
       "name": "铜价",
-      "value": 12188.225,
+      "value": 12144.45,
       "unit": "美元",
-      "change_pct": -1.26,
+      "change_pct": -1.62,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -169,9 +169,9 @@
     {
       "key": "dollar_index",
       "name": "美元指数",
-      "value": 104.9302,
+      "value": 104.6364,
       "unit": "点",
-      "change_pct": 0.08584509729110401,
+      "change_pct": -0.18981304845478997,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -179,9 +179,9 @@
     {
       "key": "gold",
       "name": "黄金",
-      "value": 3791.706,
+      "value": 3783.187,
       "unit": "美元/盎司",
-      "change_pct": 0.23,
+      "change_pct": -0.01,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -189,7 +189,7 @@
     {
       "key": "hs300_pb",
       "name": "沪深300市净率",
-      "value": 1.33,
+      "value": 1.32,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -199,7 +199,7 @@
     {
       "key": "hs300_pb_percentile_10y",
       "name": "沪深300 PB 10年分位",
-      "value": 16.4751,
+      "value": 14.9425,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
@@ -209,7 +209,7 @@
     {
       "key": "hs300_pe",
       "name": "沪深300市盈率",
-      "value": 12.71,
+      "value": 12.69,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -229,9 +229,9 @@
     {
       "key": "hsi",
       "name": "恒生指数",
-      "value": 22422.81,
+      "value": 22351.86,
       "unit": "点",
-      "change_pct": 0.67,
+      "change_pct": 0.36,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -239,9 +239,9 @@
     {
       "key": "hstech",
       "name": "恒生科技",
-      "value": 3527.04,
+      "value": 3502.17,
       "unit": "点",
-      "change_pct": 1.67,
+      "change_pct": 0.95,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -251,43 +251,16 @@
     {
       "asset": "上证",
       "indicator": "a_shanghai",
-      "value": 3599.1,
+      "value": 3600.6204,
       "unit": "点",
       "quality": "high",
       "as_of": "",
       "note": "上证指数点位"
     },
     {
-      "asset": "沪深300",
-      "indicator": "a_hs300",
-      "value": 3996.11,
-      "unit": "点",
-      "quality": "high",
-      "as_of": "",
-      "note": "沪深300点位"
-    },
-    {
-      "asset": "创业板",
-      "indicator": "a_chinext",
-      "value": 2318.94,
-      "unit": "点",
-      "quality": "high",
-      "as_of": "",
-      "note": "创业板指点位"
-    },
-    {
-      "asset": "沪深300",
-      "indicator": "hs300_pe",
-      "value": 12.71,
-      "unit": "",
-      "quality": "medium",
-      "as_of": "",
-      "note": "沪深300市盈率"
-    },
-    {
       "asset": "全市场",
       "indicator": "a_up_count",
-      "value": 1550.0,
+      "value": 1505.0,
       "unit": "家",
       "quality": "medium",
       "as_of": "",
@@ -296,46 +269,68 @@
     {
       "asset": "全市场",
       "indicator": "a_down_count",
-      "value": 3725.0,
+      "value": 3753.0,
       "unit": "家",
       "quality": "medium",
       "as_of": "",
-      "note": "下跌家数"
+      "note": "下跌家数明显多于上涨家数"
+    },
+    {
+      "asset": "全市场",
+      "indicator": "a_market_amount",
+      "value": 1574319230647.549,
+      "unit": "元",
+      "quality": "high",
+      "as_of": "",
+      "note": "两市成交额"
+    },
+    {
+      "asset": "沪深300",
+      "indicator": "hs300_pe",
+      "value": 12.69,
+      "unit": "",
+      "quality": "medium",
+      "as_of": "",
+      "note": "沪深300市盈率"
+    },
+    {
+      "asset": "黄金",
+      "indicator": "gold",
+      "value": 3783.187,
+      "unit": "美元/盎司",
+      "quality": "high",
+      "as_of": "",
+      "note": "黄金现价"
     }
   ],
   "key_points": [
-    "监管层公司治理专项行动答记者问，重点是保护散户了。",
-    "追回虚假业绩对应超发的高管薪酬，已成功止付追溯的金额。",
-    "督促长期未更换会计师事务所的上市公司主动开展审计轮换。",
-    "审计轮换被视为查清楚问题的一个重要方法。",
-    "本期无量化数据，片尾为常规引流与风险提示。"
+    "政策面连续释放稳市利好，社保基金管理办法与完善资本市场稳市机制均被定性为重大利好。",
+    "资金面有ETF净申购近8000亿元、回购增加600亿元、新增融资买入额1900亿元等积极变化。",
+    "但对美股23小时交易的讨论中提示当前可能处于财富毁灭或调整阶段，相关产业链有影响。",
+    "多期视频片尾以山峰/山峦提示高位风险，并明确称当前是提醒风险的时候。",
+    "操作上宜观望，避免追高，等待政策落地与资金面进一步确认。"
   ],
   "citations": [
     {
-      "text": "已成功止付追溯的金额",
-      "video": "wb5373498008536282",
-      "time": "14:33"
+      "text": "股票型ETF净申购近8000亿元，规模增加超过2000亿元",
+      "video": "wb5373505362203342",
+      "time": "15:02"
     },
     {
-      "text": "查清楚问题的一个重要方法",
-      "video": "wb5373498008536282",
-      "time": "14:33"
+      "text": "我都是用了我一切的手段 提醒风险的",
+      "video": "wb5373586424466349",
+      "time": "20:25"
     },
     {
-      "text": "新的事务所不肯跟老事务所背银的吧",
-      "video": "wb5373498008536282",
-      "time": "14:33"
-    },
-    {
-      "text": "市场有巨大风险，投资需十分谨慎，不构成投资建议",
-      "video": "wb5373498008536282",
-      "time": "片尾"
+      "text": "它现在可能还是一个财富的毁灭阶段或者是调整阶段",
+      "video": "wb5373502418321595",
+      "time": "14:51"
     }
   ],
   "coverage": {
     "videos": 0,
-    "weibo": 1,
-    "usable_indicators": 48
+    "weibo": 4,
+    "usable_indicators": 44
   },
   "status": "ok",
   "disclaimer": "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
