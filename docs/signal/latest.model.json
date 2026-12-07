@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-05",
-  "as_of": "2026-12-05 15:00",
-  "stance": "警示",
-  "action": "观望",
-  "strength": 3,
-  "horizon": "短线",
+  "date": "2026-12-07",
+  "as_of": "2026-12-07 15:00",
+  "stance": "看多",
+  "action": "持有",
+  "strength": 1,
+  "horizon": "中线",
   "market": [
     {
       "key": "a_chinext",
       "name": "创业板指",
-      "value": 2354.09,
+      "value": 2318.94,
       "unit": "点",
-      "change_pct": -4.48,
+      "change_pct": -1.49,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -19,7 +19,7 @@
     {
       "key": "a_down_count",
       "name": "下跌家数",
-      "value": 4926.0,
+      "value": 3725.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -29,7 +29,7 @@
     {
       "key": "a_flat_count",
       "name": "平盘家数",
-      "value": 20.0,
+      "value": 111.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -39,9 +39,9 @@
     {
       "key": "a_hs300",
       "name": "沪深300",
-      "value": 4005.79,
+      "value": 3996.11,
       "unit": "点",
-      "change_pct": -1.33,
+      "change_pct": -0.26,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -49,9 +49,9 @@
     {
       "key": "a_kc50",
       "name": "科创50",
-      "value": 1361.08,
+      "value": 1333.3579,
       "unit": "点",
-      "change_pct": -1.6,
+      "change_pct": -2.09,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -59,7 +59,7 @@
     {
       "key": "a_market_amount",
       "name": "两市成交额",
-      "value": 2023260682391.95,
+      "value": 1470720216463.752,
       "unit": "元",
       "change_pct": null,
       "quality": "high",
@@ -69,7 +69,7 @@
     {
       "key": "a_market_volume",
       "name": "两市成交量",
-      "value": 1249738654.0,
+      "value": 962387209.0,
       "unit": "手",
       "change_pct": null,
       "quality": "medium",
@@ -79,9 +79,9 @@
     {
       "key": "a_shanghai",
       "name": "上证指数",
-      "value": 3618.69,
+      "value": 3599.1,
       "unit": "点",
-      "change_pct": -1.24,
+      "change_pct": -0.56,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -89,9 +89,9 @@
     {
       "key": "a_shenzhen",
       "name": "深证成指",
-      "value": 10701.06,
+      "value": 10638.04,
       "unit": "点",
-      "change_pct": -3.03,
+      "change_pct": -0.59,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -99,7 +99,7 @@
     {
       "key": "a_up_count",
       "name": "上涨家数",
-      "value": 439.0,
+      "value": 1550.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -109,10 +109,10 @@
     {
       "key": "brent",
       "name": "布伦特原油",
-      "value": 90.778,
+      "value": 92.89,
       "unit": "美元/桶",
-      "change_pct": -2.33,
-      "quality": "medium",
+      "change_pct": 1.38,
+      "quality": "high",
       "as_of": "",
       "age_days": 0.0
     },
@@ -124,7 +124,7 @@
       "change_pct": null,
       "quality": "medium",
       "as_of": "2026-12-04",
-      "age_days": 1.0
+      "age_days": 3.0
     },
     {
       "key": "cn2y",
@@ -134,7 +134,7 @@
       "change_pct": null,
       "quality": "medium",
       "as_of": "2026-12-04",
-      "age_days": 1.0
+      "age_days": 3.0
     },
     {
       "key": "cn_yield_spread",
@@ -144,12 +144,12 @@
       "change_pct": null,
       "quality": "medium",
       "as_of": "2026-12-04",
-      "age_days": 1.0
+      "age_days": 3.0
     },
     {
       "key": "cnh",
       "name": "离岸人民币USD/CNH",
-      "value": 6.665,
+      "value": 6.6668,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -159,9 +159,9 @@
     {
       "key": "copper",
       "name": "铜价",
-      "value": 12394.4,
+      "value": 12188.225,
       "unit": "美元",
-      "change_pct": 0.42,
+      "change_pct": -1.26,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -169,9 +169,9 @@
     {
       "key": "dollar_index",
       "name": "美元指数",
-      "value": 104.9464,
+      "value": 104.9302,
       "unit": "点",
-      "change_pct": 0.531660120701205,
+      "change_pct": 0.08584509729110401,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -179,10 +179,10 @@
     {
       "key": "gold",
       "name": "黄金",
-      "value": 3820.238,
+      "value": 3791.706,
       "unit": "美元/盎司",
-      "change_pct": 1.31,
-      "quality": "medium",
+      "change_pct": 0.23,
+      "quality": "high",
       "as_of": "",
       "age_days": 0.0
     },
@@ -229,9 +229,9 @@
     {
       "key": "hsi",
       "name": "恒生指数",
-      "value": 22272.52,
+      "value": 22422.81,
       "unit": "点",
-      "change_pct": -1.17,
+      "change_pct": 0.67,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -239,9 +239,9 @@
     {
       "key": "hstech",
       "name": "恒生科技",
-      "value": 3469.14,
+      "value": 3527.04,
       "unit": "点",
-      "change_pct": -1.38,
+      "change_pct": 1.67,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -251,81 +251,90 @@
     {
       "asset": "上证",
       "indicator": "a_shanghai",
-      "value": 3618.69,
+      "value": 3599.1,
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "指数处于近期低位区间，方向未明。"
+      "note": "上证指数点位"
     },
     {
-      "asset": "上涨家数",
+      "asset": "沪深300",
+      "indicator": "a_hs300",
+      "value": 3996.11,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "沪深300点位"
+    },
+    {
+      "asset": "创业板",
+      "indicator": "a_chinext",
+      "value": 2318.94,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "创业板指点位"
+    },
+    {
+      "asset": "沪深300",
+      "indicator": "hs300_pe",
+      "value": 12.71,
+      "unit": "",
+      "quality": "medium",
+      "as_of": "",
+      "note": "沪深300市盈率"
+    },
+    {
+      "asset": "全市场",
       "indicator": "a_up_count",
-      "value": 439.0,
+      "value": 1550.0,
       "unit": "家",
       "quality": "medium",
       "as_of": "",
-      "note": "上涨家数明显偏少，市场情绪偏弱。"
+      "note": "上涨家数"
     },
     {
-      "asset": "下跌家数",
+      "asset": "全市场",
       "indicator": "a_down_count",
-      "value": 4926.0,
+      "value": 3725.0,
       "unit": "家",
       "quality": "medium",
       "as_of": "",
-      "note": "下跌家数占绝对多数，普跌特征明显。"
-    },
-    {
-      "asset": "两市成交额",
-      "indicator": "a_market_amount",
-      "value": 2023260682391.95,
-      "unit": "元",
-      "quality": "high",
-      "as_of": "",
-      "note": "成交额维持较高水平，但未能扭转弱势。"
-    },
-    {
-      "asset": "恒生指数",
-      "indicator": "hsi",
-      "value": 22272.52,
-      "unit": "点",
-      "quality": "medium",
-      "as_of": "",
-      "note": "港股与A股分化，需观察联动风险。"
+      "note": "下跌家数"
     }
   ],
   "key_points": [
-    "片尾多次出现牛的画面，报告将其解读为牛市/看多信号。",
-    "多段片尾同时以山峰隐喻高位，并附市场有巨大风险、投资需十分谨慎的声明。",
-    "视频5口播提到金龙指数昨跌1%，富时/恒生/恒科股指期货是涨的，指数表现分化。",
-    "视频6主张研究延长交易时间，重点填补凌晨1点至6点的服务空档，属制度性建议。",
-    "综合看，画面偏多但风险提示密集，操作上宜观望、控制仓位。"
+    "监管层公司治理专项行动答记者问，重点是保护散户了。",
+    "追回虚假业绩对应超发的高管薪酬，已成功止付追溯的金额。",
+    "督促长期未更换会计师事务所的上市公司主动开展审计轮换。",
+    "审计轮换被视为查清楚问题的一个重要方法。",
+    "本期无量化数据，片尾为常规引流与风险提示。"
   ],
   "citations": [
     {
-      "text": "片尾以牛的画面传递牛市/看多信号",
-      "video": "BV1tekazbEEK",
-      "time": "11:31"
+      "text": "已成功止付追溯的金额",
+      "video": "wb5373498008536282",
+      "time": "14:33"
     },
     {
-      "text": "金龙指数昨跌1%，富时/恒生/恒",
-      "video": "wb5372821934182262",
-      "time": "17:47"
+      "text": "查清楚问题的一个重要方法",
+      "video": "wb5373498008536282",
+      "time": "14:33"
     },
     {
-      "text": "市场有巨大风险，投资需十分谨慎",
-      "video": "wb5372863251224086",
-      "time": "20:31"
+      "text": "新的事务所不肯跟老事务所背银的吧",
+      "video": "wb5373498008536282",
+      "time": "14:33"
     },
     {
-      "text": "主张研究延长交易时间，重点填补凌晨1点至6点的服务空档",
-      "video": "wb5372863251224086",
-      "time": "20:31"
+      "text": "市场有巨大风险，投资需十分谨慎，不构成投资建议",
+      "video": "wb5373498008536282",
+      "time": "片尾"
     }
   ],
   "coverage": {
-    "videos": 2,
-    "weibo": 4,
+    "videos": 0,
+    "weibo": 1,
     "usable_indicators": 48
   },
   "status": "ok",
