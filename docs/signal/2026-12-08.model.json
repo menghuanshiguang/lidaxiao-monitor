@@ -1,0 +1,313 @@
+{
+  "date": "2026-12-08",
+  "as_of": "2026-12-08 15:00",
+  "stance": "警示",
+  "action": "减仓",
+  "strength": 1,
+  "horizon": "短线",
+  "market": [
+    {
+      "key": "a_chinext",
+      "name": "创业板指",
+      "value": 2335.84,
+      "unit": "点",
+      "change_pct": 1.51,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_down_count",
+      "name": "下跌家数",
+      "value": 285.0,
+      "unit": "家",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_flat_count",
+      "name": "平盘家数",
+      "value": 27.0,
+      "unit": "家",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_hs300",
+      "name": "沪深300",
+      "value": 4013.84,
+      "unit": "点",
+      "change_pct": 0.49,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_kc50",
+      "name": "科创50",
+      "value": 1366.16,
+      "unit": "点",
+      "change_pct": 2.84,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_market_amount",
+      "name": "两市成交额",
+      "value": 1557740718028.005,
+      "unit": "元",
+      "change_pct": null,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_market_volume",
+      "name": "两市成交量",
+      "value": 1044723267.0,
+      "unit": "手",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_shanghai",
+      "name": "上证指数",
+      "value": 3639.59,
+      "unit": "点",
+      "change_pct": 1.08,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_shenzhen",
+      "name": "深证成指",
+      "value": 10768.18,
+      "unit": "点",
+      "change_pct": 1.59,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_up_count",
+      "name": "上涨家数",
+      "value": 5074.0,
+      "unit": "家",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "brent",
+      "name": "布伦特原油",
+      "value": 90.64,
+      "unit": "美元/桶",
+      "change_pct": 0.83,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "cn10y",
+      "name": "中国10年期国债收益率",
+      "value": 1.5461,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "2026-12-08",
+      "age_days": 0.0
+    },
+    {
+      "key": "cn2y",
+      "name": "中国2年期国债收益率",
+      "value": 1.1628,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "2026-12-08",
+      "age_days": 0.0
+    },
+    {
+      "key": "cn_yield_spread",
+      "name": "中国10Y-2Y期限利差",
+      "value": 0.3833,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "2026-12-08",
+      "age_days": 0.0
+    },
+    {
+      "key": "cnh",
+      "name": "离岸人民币USD/CNH",
+      "value": 6.6736,
+      "unit": "",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "copper",
+      "name": "铜价",
+      "value": 12213.375,
+      "unit": "美元",
+      "change_pct": 1.02,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "dollar_index",
+      "name": "美元指数",
+      "value": 104.7539,
+      "unit": "点",
+      "change_pct": -0.26656511805026595,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "gold",
+      "name": "黄金",
+      "value": 3811.2,
+      "unit": "美元/盎司",
+      "change_pct": 0.7,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pb",
+      "name": "沪深300市净率",
+      "value": 1.32,
+      "unit": "",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pb_percentile_10y",
+      "name": "沪深300 PB 10年分位",
+      "value": 14.9425,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pe",
+      "name": "沪深300市盈率",
+      "value": 12.68,
+      "unit": "",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pe_percentile_10y",
+      "name": "沪深300 PE 10年分位",
+      "value": 53.2567,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hsi",
+      "name": "恒生指数",
+      "value": 22552.78,
+      "unit": "点",
+      "change_pct": 0.9,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hstech",
+      "name": "恒生科技",
+      "value": 3548.75,
+      "unit": "点",
+      "change_pct": 1.33,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    }
+  ],
+  "points": [
+    {
+      "asset": "上证",
+      "indicator": "a_shanghai",
+      "value": 3639.59,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "当日上证指数点位，作为环境参照。"
+    },
+    {
+      "asset": "创业板指",
+      "indicator": "a_chinext",
+      "value": 2335.84,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "当日创业板指点位，作为环境参照。"
+    },
+    {
+      "asset": "沪深300",
+      "indicator": "hs300_pe",
+      "value": 12.68,
+      "unit": "",
+      "quality": "medium",
+      "as_of": "",
+      "note": "当日沪深300市盈率，作为估值参照。"
+    },
+    {
+      "asset": "上涨家数",
+      "indicator": "a_up_count",
+      "value": 5074.0,
+      "unit": "家",
+      "quality": "medium",
+      "as_of": "",
+      "note": "当日上涨家数，作为市场广度参照。"
+    }
+  ],
+  "key_points": [
+    "报告本期无量化数据，未给出点位或涨跌幅方向。",
+    "兴奋时明确不能加杠杆，属风险约束话术。",
+    "对高位被套者建议坐电梯下来、及时减仓离场。",
+    "投资超出能力边界会陷入被动局面。"
+  ],
+  "citations": [
+    {
+      "text": "越兴奋的时候 咱们不能够加杠杆了",
+      "video": "wb5373926186421037",
+      "time": "18:55"
+    },
+    {
+      "text": "这个投资的过程里面就陷入了被动",
+      "video": "wb5373928933430679",
+      "time": "19:06"
+    }
+  ],
+  "coverage": {
+    "videos": 0,
+    "weibo": 2,
+    "usable_indicators": 44
+  },
+  "status": "ok",
+  "disclaimer": "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
+}
