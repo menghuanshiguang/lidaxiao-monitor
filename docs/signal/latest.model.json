@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-08",
-  "as_of": "2026-12-08 15:00",
+  "date": "2026-12-09",
+  "as_of": "2026-12-09 15:00",
   "stance": "警示",
-  "action": "减仓",
-  "strength": 1,
+  "action": "观望",
+  "strength": 2,
   "horizon": "短线",
   "market": [
     {
       "key": "a_chinext",
       "name": "创业板指",
-      "value": 2335.84,
+      "value": 2304.29,
       "unit": "点",
-      "change_pct": 1.51,
+      "change_pct": -1.35,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -19,7 +19,7 @@
     {
       "key": "a_down_count",
       "name": "下跌家数",
-      "value": 285.0,
+      "value": 4330.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -29,7 +29,7 @@
     {
       "key": "a_flat_count",
       "name": "平盘家数",
-      "value": 27.0,
+      "value": 79.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -39,9 +39,9 @@
     {
       "key": "a_hs300",
       "name": "沪深300",
-      "value": 4013.84,
+      "value": 3995.85,
       "unit": "点",
-      "change_pct": 0.49,
+      "change_pct": -0.45,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -49,9 +49,9 @@
     {
       "key": "a_kc50",
       "name": "科创50",
-      "value": 1366.16,
+      "value": 1381.0,
       "unit": "点",
-      "change_pct": 2.84,
+      "change_pct": 1.09,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -59,7 +59,7 @@
     {
       "key": "a_market_amount",
       "name": "两市成交额",
-      "value": 1557740718028.005,
+      "value": 1421822217955.4302,
       "unit": "元",
       "change_pct": null,
       "quality": "high",
@@ -69,7 +69,7 @@
     {
       "key": "a_market_volume",
       "name": "两市成交量",
-      "value": 1044723267.0,
+      "value": 974344150.0,
       "unit": "手",
       "change_pct": null,
       "quality": "medium",
@@ -79,9 +79,9 @@
     {
       "key": "a_shanghai",
       "name": "上证指数",
-      "value": 3639.59,
+      "value": 3635.07,
       "unit": "点",
-      "change_pct": 1.08,
+      "change_pct": -0.12,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -89,9 +89,9 @@
     {
       "key": "a_shenzhen",
       "name": "深证成指",
-      "value": 10768.18,
+      "value": 10667.45,
       "unit": "点",
-      "change_pct": 1.59,
+      "change_pct": -0.94,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -99,7 +99,7 @@
     {
       "key": "a_up_count",
       "name": "上涨家数",
-      "value": 5074.0,
+      "value": 977.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -109,47 +109,47 @@
     {
       "key": "brent",
       "name": "布伦特原油",
-      "value": 90.64,
+      "value": 89.7425,
       "unit": "美元/桶",
-      "change_pct": 0.83,
-      "quality": "high",
+      "change_pct": -1.12,
+      "quality": "medium",
       "as_of": "",
       "age_days": 0.0
     },
     {
       "key": "cn10y",
       "name": "中国10年期国债收益率",
-      "value": 1.5461,
+      "value": 1.5368,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-08",
+      "as_of": "2026-12-09",
       "age_days": 0.0
     },
     {
       "key": "cn2y",
       "name": "中国2年期国债收益率",
-      "value": 1.1628,
+      "value": 1.1378,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-08",
+      "as_of": "2026-12-09",
       "age_days": 0.0
     },
     {
       "key": "cn_yield_spread",
       "name": "中国10Y-2Y期限利差",
-      "value": 0.3833,
+      "value": 0.399,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-08",
+      "as_of": "2026-12-09",
       "age_days": 0.0
     },
     {
       "key": "cnh",
       "name": "离岸人民币USD/CNH",
-      "value": 6.6736,
+      "value": 6.6783,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -159,9 +159,9 @@
     {
       "key": "copper",
       "name": "铜价",
-      "value": 12213.375,
+      "value": 12338.9525,
       "unit": "美元",
-      "change_pct": 1.02,
+      "change_pct": -0.15,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -169,9 +169,9 @@
     {
       "key": "dollar_index",
       "name": "美元指数",
-      "value": 104.7539,
+      "value": 104.8354,
       "unit": "点",
-      "change_pct": -0.26656511805026595,
+      "change_pct": -0.0400381315538656,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -179,9 +179,9 @@
     {
       "key": "gold",
       "name": "黄金",
-      "value": 3811.2,
+      "value": 3797.82,
       "unit": "美元/盎司",
-      "change_pct": 0.7,
+      "change_pct": 0.02,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -209,7 +209,7 @@
     {
       "key": "hs300_pe",
       "name": "沪深300市盈率",
-      "value": 12.68,
+      "value": 12.64,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -219,7 +219,7 @@
     {
       "key": "hs300_pe_percentile_10y",
       "name": "沪深300 PE 10年分位",
-      "value": 53.2567,
+      "value": 52.4904,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
@@ -229,9 +229,9 @@
     {
       "key": "hsi",
       "name": "恒生指数",
-      "value": 22552.78,
+      "value": 22443.29,
       "unit": "点",
-      "change_pct": 0.9,
+      "change_pct": -0.49,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -239,9 +239,9 @@
     {
       "key": "hstech",
       "name": "恒生科技",
-      "value": 3548.75,
+      "value": 3523.02,
       "unit": "点",
-      "change_pct": 1.33,
+      "change_pct": -0.73,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -251,61 +251,84 @@
     {
       "asset": "上证",
       "indicator": "a_shanghai",
-      "value": 3639.59,
+      "value": 3635.07,
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "当日上证指数点位，作为环境参照。"
-    },
-    {
-      "asset": "创业板指",
-      "indicator": "a_chinext",
-      "value": 2335.84,
-      "unit": "点",
-      "quality": "high",
-      "as_of": "",
-      "note": "当日创业板指点位，作为环境参照。"
+      "note": "上证指数作为当日大盘参照。"
     },
     {
       "asset": "沪深300",
-      "indicator": "hs300_pe",
-      "value": 12.68,
-      "unit": "",
+      "indicator": "a_hs300",
+      "value": 3995.85,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "沪深300作为宽基参照。"
+    },
+    {
+      "asset": "下跌家数",
+      "indicator": "a_down_count",
+      "value": 4330.0,
+      "unit": "家",
       "quality": "medium",
       "as_of": "",
-      "note": "当日沪深300市盈率，作为估值参照。"
+      "note": "下跌家数多于上涨家数，市场广度偏弱。"
     },
     {
       "asset": "上涨家数",
       "indicator": "a_up_count",
-      "value": 5074.0,
+      "value": 977.0,
       "unit": "家",
       "quality": "medium",
       "as_of": "",
-      "note": "当日上涨家数，作为市场广度参照。"
+      "note": "上涨家数有限，市场情绪偏谨慎。"
+    },
+    {
+      "asset": "两市成交额",
+      "indicator": "a_market_amount",
+      "value": 1421822217955.4302,
+      "unit": "元",
+      "quality": "high",
+      "as_of": "",
+      "note": "成交额用于观察当日交投活跃度。"
+    },
+    {
+      "asset": "沪深300市净率",
+      "indicator": "hs300_pb",
+      "value": 1.32,
+      "unit": "",
+      "quality": "medium",
+      "as_of": "",
+      "note": "市净率作为估值参照。"
+    },
+    {
+      "asset": "沪深300 PB 10年分位",
+      "indicator": "hs300_pb_percentile_10y",
+      "value": 14.9425,
+      "unit": "%",
+      "quality": "medium",
+      "as_of": "",
+      "note": "PB分位偏低，估值压力相对有限。"
     }
   ],
   "key_points": [
-    "报告本期无量化数据，未给出点位或涨跌幅方向。",
-    "兴奋时明确不能加杠杆，属风险约束话术。",
-    "对高位被套者建议坐电梯下来、及时减仓离场。",
-    "投资超出能力边界会陷入被动局面。"
+    "当日视频以风险警示和投资纪律为主，未给出A股具体点位判断。",
+    "韩国股市案例警示舆论一边倒与“2倍做多”“超过10倍”借贷的杠杆追高风险。",
+    "巴菲特用“人生只可以打20次”强调珍惜出手次数，普通人“5天”式频繁操作需警惕。",
+    "知识主题对技术人才与人工智能方向偏正面，但未形成具体指数或板块操作结论。",
+    "结合当日市场广度与估值指标，操作提示以观望、控制杠杆为主。"
   ],
   "citations": [
     {
-      "text": "越兴奋的时候 咱们不能够加杠杆了",
-      "video": "wb5373926186421037",
-      "time": "18:55"
-    },
-    {
-      "text": "这个投资的过程里面就陷入了被动",
-      "video": "wb5373928933430679",
-      "time": "19:06"
+      "text": "当出现一边倒的时候是很危险的",
+      "video": "wb5374281062287615",
+      "time": "18:25"
     }
   ],
   "coverage": {
     "videos": 0,
-    "weibo": 2,
+    "weibo": 3,
     "usable_indicators": 44
   },
   "status": "ok",
