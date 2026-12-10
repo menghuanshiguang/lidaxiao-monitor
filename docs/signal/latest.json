@@ -37,5 +37,39 @@
     "weibo": 1
   },
   "status": "ok",
-  "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议"
+  "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议",
+  "prediction": {
+    "date": "2026-12-10",
+    "generated_at": "2026-12-10 14:57",
+    "source": "jev",
+    "status": "ok",
+    "error": "",
+    "direction": {
+      "choice": "up",
+      "label": "上涨",
+      "confidence": 0.35
+    },
+    "magnitude": {
+      "choice": "small",
+      "label": "1%以内",
+      "confidence": 0.92
+    },
+    "model_signal_summary": "**看多** / 观望（强度 1，短线）",
+    "points": [
+      "上证 3654.06 点",
+      "创业板 2339.02 点",
+      "沪深300 4018.42 点"
+    ],
+    "advice_direction": "看多",
+    "relation": {
+      "advice_scope": "long_term_stance",
+      "prediction_scope": "next_trading_day",
+      "confidence": 0.35,
+      "type": "consistent",
+      "label": "方向一致",
+      "advice": "看多",
+      "prediction": "上涨"
+    },
+    "disclaimer": "以上为模型对下一交易日的判断, 与操作建议并列展示, 不构成投资建议"
+  }
 }
