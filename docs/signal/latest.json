@@ -66,5 +66,39 @@
     "weibo": 10
   },
   "status": "ok",
-  "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议"
+  "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议",
+  "prediction": {
+    "date": "2026-12-11",
+    "generated_at": "2026-12-12 06:52",
+    "source": "jev",
+    "status": "ok",
+    "error": "",
+    "direction": {
+      "choice": "flat",
+      "label": "横盘",
+      "confidence": 0.28
+    },
+    "magnitude": {
+      "choice": "small",
+      "label": "1%以内",
+      "confidence": 0.8
+    },
+    "model_signal_summary": "**看多** / 持有（强度 1，中线）",
+    "points": [
+      "恒生科技 3560.25 点",
+      "恒生指数 22227.41 点",
+      "上证 3629.1 点"
+    ],
+    "advice_direction": "看多",
+    "relation": {
+      "advice_scope": "long_term_stance",
+      "prediction_scope": "next_trading_day",
+      "confidence": 0.28,
+      "type": "weak",
+      "label": "置信度不足",
+      "advice": "看多",
+      "prediction": "横盘"
+    },
+    "disclaimer": "以上为模型对下一交易日的判断, 与操作建议并列展示, 不构成投资建议"
+  }
 }
