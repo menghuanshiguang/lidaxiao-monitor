@@ -1,0 +1,333 @@
+{
+  "date": "2026-12-11",
+  "as_of": "2026-12-11 15:00",
+  "stance": "看多",
+  "action": "持有",
+  "strength": 1,
+  "horizon": "中线",
+  "market": [
+    {
+      "key": "a_chinext",
+      "name": "创业板指",
+      "value": 2316.96,
+      "unit": "点",
+      "change_pct": -0.96,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_down_count",
+      "name": "下跌家数",
+      "value": 2403.0,
+      "unit": "家",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_flat_count",
+      "name": "平盘家数",
+      "value": 166.0,
+      "unit": "家",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_hs300",
+      "name": "沪深300",
+      "value": 3989.75,
+      "unit": "点",
+      "change_pct": -0.68,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_kc50",
+      "name": "科创50",
+      "value": 1347.97,
+      "unit": "点",
+      "change_pct": -2.82,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_market_amount",
+      "name": "两市成交额",
+      "value": 1714213269549.6401,
+      "unit": "元",
+      "change_pct": null,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_market_volume",
+      "name": "两市成交量",
+      "value": 1172139500.0,
+      "unit": "手",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_shanghai",
+      "name": "上证指数",
+      "value": 3629.1,
+      "unit": "点",
+      "change_pct": -0.65,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_shenzhen",
+      "name": "深证成指",
+      "value": 10684.36,
+      "unit": "点",
+      "change_pct": -1.03,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "a_up_count",
+      "name": "上涨家数",
+      "value": 2817.0,
+      "unit": "家",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "brent",
+      "name": "布伦特原油",
+      "value": 84.4395,
+      "unit": "美元/桶",
+      "change_pct": -6.37,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "cn10y",
+      "name": "中国10年期国债收益率",
+      "value": 1.5173,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "2026-12-11",
+      "age_days": 0.0
+    },
+    {
+      "key": "cn2y",
+      "name": "中国2年期国债收益率",
+      "value": 1.1093,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "2026-12-11",
+      "age_days": 0.0
+    },
+    {
+      "key": "cn_yield_spread",
+      "name": "中国10Y-2Y期限利差",
+      "value": 0.408,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "2026-12-11",
+      "age_days": 0.0
+    },
+    {
+      "key": "cnh",
+      "name": "离岸人民币USD/CNH",
+      "value": 6.684,
+      "unit": "",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "copper",
+      "name": "铜价",
+      "value": 11969.34,
+      "unit": "美元",
+      "change_pct": 0.42,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "dollar_index",
+      "name": "美元指数",
+      "value": 105.4939,
+      "unit": "点",
+      "change_pct": 0.8151758409785881,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "gold",
+      "name": "黄金",
+      "value": 3754.467,
+      "unit": "美元/盎司",
+      "change_pct": 0.23,
+      "quality": "high",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pb",
+      "name": "沪深300市净率",
+      "value": 1.31,
+      "unit": "",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pb_percentile_10y",
+      "name": "沪深300 PB 10年分位",
+      "value": 13.0268,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pe",
+      "name": "沪深300市盈率",
+      "value": 12.58,
+      "unit": "",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hs300_pe_percentile_10y",
+      "name": "沪深300 PE 10年分位",
+      "value": 51.341,
+      "unit": "%",
+      "change_pct": null,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hsi",
+      "name": "恒生指数",
+      "value": 22227.41,
+      "unit": "点",
+      "change_pct": -0.88,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    },
+    {
+      "key": "hstech",
+      "name": "恒生科技",
+      "value": 3560.25,
+      "unit": "点",
+      "change_pct": 0.31,
+      "quality": "medium",
+      "as_of": "",
+      "age_days": 0.0
+    }
+  ],
+  "points": [
+    {
+      "asset": "恒生科技",
+      "indicator": "hstech",
+      "value": 3560.25,
+      "unit": "点",
+      "quality": "medium",
+      "as_of": "",
+      "note": "恒生科技指数点位，对应恒科相对抗跌与空头交易可能改变的观察"
+    },
+    {
+      "asset": "恒生指数",
+      "indicator": "hsi",
+      "value": 22227.41,
+      "unit": "点",
+      "quality": "medium",
+      "as_of": "",
+      "note": "恒生指数点位，对应港股有韧性判断"
+    },
+    {
+      "asset": "上证",
+      "indicator": "a_shanghai",
+      "value": 3629.1,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "上证指数点位，作为A股市场背景参考"
+    },
+    {
+      "asset": "沪深300",
+      "indicator": "a_hs300",
+      "value": 3989.75,
+      "unit": "点",
+      "quality": "high",
+      "as_of": "",
+      "note": "沪深300点位，作为A股宽基背景参考"
+    },
+    {
+      "asset": "沪深300",
+      "indicator": "hs300_pe",
+      "value": 12.58,
+      "unit": "",
+      "quality": "medium",
+      "as_of": "",
+      "note": "沪深300市盈率，估值背景参考"
+    }
+  ],
+  "key_points": [
+    "面对输入性风险，港股相对11月20日低点4586点仍未创新低，龙头跌得少，强调港股有韧性。",
+    "美股道指、标普、纳指一起跌3%，恐慌指数突破26，CPI同比涨3.7%，明年还要加息两次。",
+    "恒科在外部大跌3%时仅跌0.2%，空恒科交易可能是改变了。",
+    "香港立法会通过修订条例，放宽基金及家族办公室的免税门槛与投资限制，被定性为期盼已久的重大利好政策。",
+    "恒科调整也是可以的，但一定要注意；投资应量力而为、用余钱投资，先做到不被伤及。"
+  ],
+  "citations": [
+    {
+      "text": "它离这个11月20日的低点还是没有创新低的",
+      "video": "wb5375037464904699",
+      "time": "20:30"
+    },
+    {
+      "text": "这个是一个期盼已久的重大的利好政策",
+      "video": "wb5375050689813357",
+      "time": "21:23"
+    },
+    {
+      "text": "恒科的那些调整的也是可以的",
+      "video": "wb5375051438495054",
+      "time": "21:26"
+    },
+    {
+      "text": "只有余钱投资 才能保证你的心态是一个处变不惊",
+      "video": "wb5375047384697009",
+      "time": "21:10"
+    }
+  ],
+  "coverage": {
+    "videos": 0,
+    "weibo": 10,
+    "usable_indicators": 44
+  },
+  "status": "ok",
+  "disclaimer": "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
+}

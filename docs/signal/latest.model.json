@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-10",
-  "as_of": "2026-12-10 15:00",
+  "date": "2026-12-11",
+  "as_of": "2026-12-11 15:00",
   "stance": "看多",
-  "action": "观望",
+  "action": "持有",
   "strength": 1,
   "horizon": "中线",
   "market": [
     {
       "key": "a_chinext",
       "name": "创业板指",
-      "value": 2289.28,
+      "value": 2316.96,
       "unit": "点",
-      "change_pct": -2.14,
+      "change_pct": -0.96,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -19,7 +19,7 @@
     {
       "key": "a_down_count",
       "name": "下跌家数",
-      "value": 3788.0,
+      "value": 2403.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -29,7 +29,7 @@
     {
       "key": "a_flat_count",
       "name": "平盘家数",
-      "value": 182.0,
+      "value": 166.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -39,9 +39,9 @@
     {
       "key": "a_hs300",
       "name": "沪深300",
-      "value": 3968.75,
+      "value": 3989.75,
       "unit": "点",
-      "change_pct": -1.2,
+      "change_pct": -0.68,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -49,9 +49,9 @@
     {
       "key": "a_kc50",
       "name": "科创50",
-      "value": 1336.83,
+      "value": 1347.97,
       "unit": "点",
-      "change_pct": -3.63,
+      "change_pct": -2.82,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -59,7 +59,7 @@
     {
       "key": "a_market_amount",
       "name": "两市成交额",
-      "value": 975210494526.6736,
+      "value": 1714213269549.6401,
       "unit": "元",
       "change_pct": null,
       "quality": "high",
@@ -69,7 +69,7 @@
     {
       "key": "a_market_volume",
       "name": "两市成交量",
-      "value": 682534045.0,
+      "value": 1172139500.0,
       "unit": "手",
       "change_pct": null,
       "quality": "medium",
@@ -79,9 +79,9 @@
     {
       "key": "a_shanghai",
       "name": "上证指数",
-      "value": 3615.4,
+      "value": 3629.1,
       "unit": "点",
-      "change_pct": -1.02,
+      "change_pct": -0.65,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -89,9 +89,9 @@
     {
       "key": "a_shenzhen",
       "name": "深证成指",
-      "value": 10589.14,
+      "value": 10684.36,
       "unit": "点",
-      "change_pct": -1.91,
+      "change_pct": -1.03,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -99,7 +99,7 @@
     {
       "key": "a_up_count",
       "name": "上涨家数",
-      "value": 1416.0,
+      "value": 2817.0,
       "unit": "家",
       "change_pct": null,
       "quality": "medium",
@@ -109,47 +109,47 @@
     {
       "key": "brent",
       "name": "布伦特原油",
-      "value": 88.32,
+      "value": 84.4395,
       "unit": "美元/桶",
-      "change_pct": -2.06,
-      "quality": "high",
+      "change_pct": -6.37,
+      "quality": "medium",
       "as_of": "",
       "age_days": 0.0
     },
     {
       "key": "cn10y",
       "name": "中国10年期国债收益率",
-      "value": 1.5245,
+      "value": 1.5173,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-10",
-      "age_days": 1.0
+      "as_of": "2026-12-11",
+      "age_days": 0.0
     },
     {
       "key": "cn2y",
       "name": "中国2年期国债收益率",
-      "value": 1.1218,
+      "value": 1.1093,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-10",
-      "age_days": 1.0
+      "as_of": "2026-12-11",
+      "age_days": 0.0
     },
     {
       "key": "cn_yield_spread",
       "name": "中国10Y-2Y期限利差",
-      "value": 0.4027,
+      "value": 0.408,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
-      "as_of": "2026-12-10",
-      "age_days": 1.0
+      "as_of": "2026-12-11",
+      "age_days": 0.0
     },
     {
       "key": "cnh",
       "name": "离岸人民币USD/CNH",
-      "value": 6.6832,
+      "value": 6.684,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -159,9 +159,9 @@
     {
       "key": "copper",
       "name": "铜价",
-      "value": 11967.695,
+      "value": 11969.34,
       "unit": "美元",
-      "change_pct": -1.18,
+      "change_pct": 0.42,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -169,9 +169,9 @@
     {
       "key": "dollar_index",
       "name": "美元指数",
-      "value": 105.6475,
+      "value": 105.4939,
       "unit": "点",
-      "change_pct": 0.9604357798165042,
+      "change_pct": 0.8151758409785881,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -179,9 +179,9 @@
     {
       "key": "gold",
       "name": "黄金",
-      "value": 3669.01,
+      "value": 3754.467,
       "unit": "美元/盎司",
-      "change_pct": -2.05,
+      "change_pct": 0.23,
       "quality": "high",
       "as_of": "",
       "age_days": 0.0
@@ -189,7 +189,7 @@
     {
       "key": "hs300_pb",
       "name": "沪深300市净率",
-      "value": 1.32,
+      "value": 1.31,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -199,7 +199,7 @@
     {
       "key": "hs300_pb_percentile_10y",
       "name": "沪深300 PB 10年分位",
-      "value": 14.9425,
+      "value": 13.0268,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
@@ -209,7 +209,7 @@
     {
       "key": "hs300_pe",
       "name": "沪深300市盈率",
-      "value": 12.66,
+      "value": 12.58,
       "unit": "",
       "change_pct": null,
       "quality": "medium",
@@ -219,7 +219,7 @@
     {
       "key": "hs300_pe_percentile_10y",
       "name": "沪深300 PE 10年分位",
-      "value": 52.8736,
+      "value": 51.341,
       "unit": "%",
       "change_pct": null,
       "quality": "medium",
@@ -229,9 +229,9 @@
     {
       "key": "hsi",
       "name": "恒生指数",
-      "value": 22125.68,
+      "value": 22227.41,
       "unit": "点",
-      "change_pct": -1.33,
+      "change_pct": -0.88,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -239,9 +239,9 @@
     {
       "key": "hstech",
       "name": "恒生科技",
-      "value": 3523.04,
+      "value": 3560.25,
       "unit": "点",
-      "change_pct": -0.73,
+      "change_pct": 0.31,
       "quality": "medium",
       "as_of": "",
       "age_days": 0.0
@@ -251,126 +251,82 @@
     {
       "asset": "恒生科技",
       "indicator": "hstech",
-      "value": 3523.04,
+      "value": 3560.25,
       "unit": "点",
       "quality": "medium",
       "as_of": "",
-      "note": "视频2点名恒科值得高度重视、调整也够可以了，此价位作为观察基准。"
+      "note": "恒生科技指数点位，对应恒科相对抗跌与空头交易可能改变的观察"
     },
     {
       "asset": "恒生指数",
       "indicator": "hsi",
-      "value": 22125.68,
+      "value": 22227.41,
       "unit": "点",
       "quality": "medium",
       "as_of": "",
-      "note": "恒科所在港股大盘环境参考。"
+      "note": "恒生指数点位，对应港股有韧性判断"
     },
     {
       "asset": "上证",
       "indicator": "a_shanghai",
-      "value": 3615.4,
+      "value": 3629.1,
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "视频1称交易所消息面正面，但报告未给出点位支撑，此点位仅作当日背景。"
+      "note": "上证指数点位，作为A股市场背景参考"
     },
     {
-      "asset": "创业板",
-      "indicator": "a_chinext",
-      "value": 2289.28,
+      "asset": "沪深300",
+      "indicator": "a_hs300",
+      "value": 3989.75,
       "unit": "点",
       "quality": "high",
       "as_of": "",
-      "note": "成长风格参考。"
-    },
-    {
-      "asset": "两市成交额",
-      "indicator": "a_market_amount",
-      "value": 975210494526.6736,
-      "unit": "元",
-      "quality": "high",
-      "as_of": "",
-      "note": "视频2强调“没量=不是反转”，量能是恒科确认关键。"
-    },
-    {
-      "asset": "上涨家数",
-      "indicator": "a_up_count",
-      "value": 1416.0,
-      "unit": "家",
-      "quality": "medium",
-      "as_of": "",
-      "note": "市场广度参考。"
-    },
-    {
-      "asset": "下跌家数",
-      "indicator": "a_down_count",
-      "value": 3788.0,
-      "unit": "家",
-      "quality": "medium",
-      "as_of": "",
-      "note": "下跌家数偏多，显示市场广度偏弱。"
+      "note": "沪深300点位，作为A股宽基背景参考"
     },
     {
       "asset": "沪深300",
       "indicator": "hs300_pe",
-      "value": 12.66,
+      "value": 12.58,
       "unit": "",
       "quality": "medium",
       "as_of": "",
-      "note": "沪深300市盈率估值参考。"
-    },
-    {
-      "asset": "沪深300 PB 10年分位",
-      "indicator": "hs300_pb_percentile_10y",
-      "value": 14.9425,
-      "unit": "%",
-      "quality": "medium",
-      "as_of": "",
-      "note": "PB十年分位处于低位，估值不高。"
-    },
-    {
-      "asset": "美元指数",
-      "indicator": "dollar_index",
-      "value": 105.6475,
-      "unit": "点",
-      "quality": "high",
-      "as_of": "",
-      "note": "美联储加息背景下的美元指数参考。"
-    },
-    {
-      "asset": "中国10年期国债收益率",
-      "indicator": "cn10y",
-      "value": 1.5245,
-      "unit": "%",
-      "quality": "medium",
-      "as_of": "2026-12-10",
-      "note": "国内利率环境参考。"
+      "note": "沪深300市盈率，估值背景参考"
     }
   ],
   "key_points": [
-    "视频1把12月9日交易所层面消息面定性为“还是非常正面的”，但未给出点位、量能或估值数据支撑。",
-    "视频2确认美联储如期加息25个基点，点阵图上调中长期利率预测，2027年底利率中位数从4.1%升至4.6%，8人预计达4.875%。",
-    "视频2提及纳指收涨、英伟达大涨2%，全球科技股看“七姐妹”和费半，恒科0.08%“怒涨”且动向值得高度重视。",
-    "片尾“调整也够可以了”暗示恒科调整可能接近尾声，但按“没量=不是反转”框架尚不能定性为反转。",
-    "操作上确认前0成新增，确认后不超过3成试仓，当前以观望等待确认为主。"
+    "面对输入性风险，港股相对11月20日低点4586点仍未创新低，龙头跌得少，强调港股有韧性。",
+    "美股道指、标普、纳指一起跌3%，恐慌指数突破26，CPI同比涨3.7%，明年还要加息两次。",
+    "恒科在外部大跌3%时仅跌0.2%，空恒科交易可能是改变了。",
+    "香港立法会通过修订条例，放宽基金及家族办公室的免税门槛与投资限制，被定性为期盼已久的重大利好政策。",
+    "恒科调整也是可以的，但一定要注意；投资应量力而为、用余钱投资，先做到不被伤及。"
   ],
   "citations": [
     {
-      "text": "今天（12月9日）的这个消息面还是……还是非常正面的",
-      "video": "wb5374583307764216",
-      "time": "14:26"
+      "text": "它离这个11月20日的低点还是没有创新低的",
+      "video": "wb5375037464904699",
+      "time": "20:30"
     },
     {
-      "text": "现在恒科的动向还是值得我们高度重视",
-      "video": "wb5374634843178372",
-      "time": "17:51"
+      "text": "这个是一个期盼已久的重大的利好政策",
+      "video": "wb5375050689813357",
+      "time": "21:23"
+    },
+    {
+      "text": "恒科的那些调整的也是可以的",
+      "video": "wb5375051438495054",
+      "time": "21:26"
+    },
+    {
+      "text": "只有余钱投资 才能保证你的心态是一个处变不惊",
+      "video": "wb5375047384697009",
+      "time": "21:10"
     }
   ],
   "coverage": {
     "videos": 0,
-    "weibo": 2,
-    "usable_indicators": 47
+    "weibo": 10,
+    "usable_indicators": 44
   },
   "status": "ok",
   "disclaimer": "以上为模型结合当日视频与市场数据的分析,不构成投资建议"
