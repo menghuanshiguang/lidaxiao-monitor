@@ -52,5 +52,27 @@
     "weibo": 6
   },
   "status": "ok",
-  "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议"
+  "disclaimer": "以上为对李大霄本人在当日视频中原话的归纳,不构成投资建议",
+  "prediction": {
+    "date": "2026-12-12",
+    "generated_at": "2026-12-12 21:11",
+    "source": "jev",
+    "status": "unavailable",
+    "error": "HTTPError: HTTP Error 403: Forbidden",
+    "direction": null,
+    "magnitude": null,
+    "model_signal_summary": "**警示** / 减仓（强度 2，中线）",
+    "points": [
+      "上证 3629.1 点",
+      "宽基 3989.75 点",
+      "成长 2316.96 点"
+    ],
+    "advice_direction": "中性",
+    "relation": {
+      "advice_scope": "long_term_stance",
+      "prediction_scope": "next_trading_day",
+      "confidence": null
+    },
+    "disclaimer": "以上为模型对下一交易日的判断, 与操作建议并列展示, 不构成投资建议"
+  }
 }
